@@ -22,7 +22,7 @@ Pages: `#/` (store), `#/buy/<piece>` (choose and pay) and `#/open` (how it works
 - `pk_test_...`: the real Paystack checkout in test mode
 - `pk_live_...`: real payments
 
-Only ever use the public key. The amount is sent from the buyer's browser, so check each order's amount in Paystack before you ship. Colour, size, Friday, name, phone and address are sent with the payment.
+Only ever use the public key. The amount is sent from the buyer's browser, so check each order's amount in Paystack before you ship. Colour, size, Friday, name and phone are sent with the payment. Buyers are told their pick-up date comes by email: send it yourself to the addresses in Paystack.
 
 After sales, update `sold` for each Friday in `products.js` and push.
 

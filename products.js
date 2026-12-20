@@ -21,14 +21,14 @@ window.OPEN = {
   ],
 };
 
-// The pieces. price: KES. made: how many exist. season: covers all four Fridays. soldOut: set to true when all are gone.
+// The pieces. price: KES. about: the description. made: how many exist (not shown). season: covers all four Fridays. soldOut: set to true when all are gone.
 // photo: img/sealed/<photo>-front.webp and -back.webp (black), <photo>-sage-front.webp and -back.webp (sage).
 window.PIECES = [
-  { code: "RV-01", name: "T-shirt", photo: "t-shirt", price: 2999 },
-  { code: "RV-02", name: "Long sleeve", photo: "long-sleeve", price: 3999 },
-  { code: "RV-03", name: "Jersey", includes: "Jersey and shorts", photo: "jersey", price: 4999 },
-  { code: "RV-04", name: "Ladies\u2019 set", includes: "Jersey and shorts", photo: "ladies-set", made: 30, price: 4999 },
-  { code: "RV-06", name: "Ladies\u2019 T-shirt set", includes: "T-shirt and compression shorts", photo: "ladies-t-shirt-set", price: 4999 },
-  { code: "RV-07", name: "Football jersey", includes: "Jersey and shorts", photo: "football-jersey", price: 4999 },
-  { code: "RV-05", name: "Hoodie", includes: "All four Fridays", photo: "hoodie", made: 50, season: true, price: 6999 },
+  { code: "RV-01", name: "T-shirt", photo: "t-shirt", about: "Where a legacy starts. The Rovify mark on your chest, the name behind you.", price: 2999 },
+  { code: "RV-02", name: "Long sleeve", photo: "long-sleeve", about: "For the ones who stay until the final whistle. Long sleeves, one mark, no noise.", price: 3999 },
+  { code: "RV-03", name: "Jersey", includes: "Jersey and shorts", photo: "jersey", about: "Number 01, for the fans who came first. The basketball set.", price: 4999 },
+  { code: "RV-04", name: "Ladies\u2019 set", includes: "Jersey and shorts", photo: "ladies-set", about: "Number 01, cut for her. She was here from day one too.", made: 30, price: 4999 },
+  { code: "RV-06", name: "Ladies\u2019 T-shirt set", includes: "T-shirt and compression shorts", photo: "ladies-t-shirt-set", about: "Close fit, clean lines, one mark. For the women who built the crowd.", price: 4999 },
+  { code: "RV-07", name: "Football jersey", includes: "Jersey and shorts", photo: "football-jersey", about: "Collar, piping, Rovify across the chest. The football side of the legacy.", price: 4999 },
+  { code: "RV-05", name: "Hoodie", photo: "hoodie", about: "The one piece that gets you into all four Fridays. Legacy fans wear it all season.", made: 50, season: true, price: 6999 },
 ];
