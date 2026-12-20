@@ -30,7 +30,10 @@ header{position:relative;z-index:6;display:flex;align-items:center;justify-conte
 .btn.line{background:#fff;color:var(--ink)}.btn.off{border-color:#eaeaea;background:#eaeaea;color:#5c5c5c}button.btn:hover,a.btn:hover{opacity:.8}
 
 .buy{display:grid;grid-template-columns:3fr 2fr;gap:56px;align-items:start;max-width:1180px;margin:auto;padding:8px 24px 64px}
-.pair{display:grid;grid-template-columns:1fr 1fr;background:var(--grey);padding:6% 4%}.pair .art{mix-blend-mode:multiply}
+.turn{display:block;position:relative;width:100%;max-width:600px;margin:auto;padding:0 0 36px;perspective:1600px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}.turn.drag{cursor:grabbing}
+.body{display:grid;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.2,1)}.drag .body{transition:none}
+.body .art{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;-webkit-user-drag:none}.body .art+.art{transform:rotateY(180deg)}
+.hint{position:absolute;inset:auto 0 0;color:var(--mute);font-size:14px;font-weight:600}
 form{display:grid;gap:18px}form h1{font-size:32px;line-height:1.1}form h1~p{margin-top:-12px}
 fieldset{border:0;padding:0}legend,.field{font-weight:600}legend{padding:0 0 8px}
 .pills{display:flex;flex-wrap:wrap;gap:8px}.pills label{position:relative;cursor:pointer}.pills input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
@@ -52,4 +55,4 @@ dialog h2{font-size:32px;margin:12px 0 20px}.step{display:grid;gap:10px;align-co
 
 @media(max-width:800px){.card{flex-basis:calc(50% - 4px)}.buy{grid-template-columns:1fr;gap:28px}.how ol{grid-template-columns:1fr}.how li{padding:18px}.how li span{margin-bottom:4px}}
 @media(max-width:600px){.grid{gap:28px 4px;padding:0 12px 40px}#menuBtn{left:16px}#menu{padding-inline:16px}.buy{padding-inline:16px}.pills span{padding-inline:12px}}
-@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}.body{transition:none}}

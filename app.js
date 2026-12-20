@@ -41,6 +41,40 @@ const swatches = () => el("div.swatches", { role: "group", "aria-label": "Colour
 } }, Object.entries(COLOURS).map(([id, name]) =>
   el("button", { type: "button", "data-colour": id, "aria-pressed": String(id === colour) }, el("i." + id), name)));
 
+// One piece you can turn: drag or swipe, tap, or use the arrow keys.
+function turner(p) {
+  let angle = 0, from = 0, x0 = null, dragged = false;
+  const body = el("span.body", {}, art(p, "front"), art(p, "back"));
+  const set = a => { angle = a; body.style.transform = `rotateY(${a}deg)`; };
+  const settle = a => {
+    set(a);
+    box.setAttribute("aria-label", `${p.name}, ${a / 180 % 2 ? "back" : "front"}. Turn around`);
+  };
+  const end = e => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0;
+    x0 = null; box.classList.remove("drag");
+    if (dragged) setTimeout(() => { dragged = false; }); // the click that ends a drag is not a tap
+    if (dragged) settle(from + (e.type === "pointerup" && Math.abs(dx) > 30 ? Math.max(1, Math.round(Math.abs(angle - from) / 180)) * 180 * Math.sign(dx) : 0));
+  };
+  const box = el("button.turn", { type: "button",
+    onpointerdown: e => { if (e.button) return; x0 = e.clientX; from = Math.round(angle / 180) * 180; dragged = false; },
+    onpointermove: e => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0;
+      if (!dragged && Math.abs(dx) < 6) return;
+      if (!dragged) { dragged = true; box.classList.add("drag"); box.setPointerCapture(e.pointerId); }
+      set(from + dx / box.clientWidth * 270);
+    },
+    onpointerup: end, onpointercancel: end,
+    onclick: () => { if (!dragged) settle(Math.round(angle / 180) * 180 + 180); },
+    onkeydown: e => { const d = { ArrowRight: 180, ArrowLeft: -180 }[e.key]; if (d) { e.preventDefault(); settle(Math.round(angle / 180) * 180 + d); } },
+    ondragstart: () => false,
+  }, body, el("span.hint", { "aria-hidden": "true" }, "\u2194 Turn"));
+  settle(0);
+  return box;
+}
+
 // ---------- Store
 function store() {
   app.replaceChildren(
@@ -82,7 +116,7 @@ function buy(p) {
       field("address", "Nairobi delivery address", { autocomplete: "street-address" }),
       el("button.btn", {}, "Pay " + kes(p.price)),
     ] : el("span.btn.off", {}, "Sold out"));
-  app.replaceChildren(el("div.buy", {}, el("div.pair", {}, art(p, "front"), art(p, "back")), form));
+  app.replaceChildren(el("div.buy", {}, turner(p), form));
   foot.textContent = "If a date moves, your ticket carries over or you get a full refund. Under 18? A parent or guardian must agree.";
 }
 
