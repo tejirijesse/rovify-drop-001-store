@@ -24,8 +24,8 @@ const wave = n => { const i = OPEN.waves.findIndex(w => n.sold < w); return i < 
 const upcoming = () => nights.find(n => n.start > Date.now());
 const live = () => nights.find(n => n.start <= Date.now() && Date.now() < n.end);
 const selling = () => nights.find(n => n.start > Date.now() && n.left > 0); // the Friday the prices and counts are for
-const priceOf = (p, n) => p.season || !n ? p.price[0] : p.price[wave(n)];
-const linked = p => /^https:\/\//.test(p.link);
+const priceOf = (p, n) => !p.price ? null : p.season || !n ? p.price[0] : p.price[wave(n)];
+const linked = p => p.price != null && /^https:\/\//.test(p.link); // no price, no sale
 const available = p => !p.soldOut && !!(p.season ? upcoming() : selling());
 const range = i => pad(i ? OPEN.waves[i - 1] + 1 : 1, 3) + "\u2013" + pad(OPEN.waves[i], 3);
 
@@ -43,7 +43,7 @@ function claim(p, cls = "btn") {
 function store() {
   const n = selling();
   const sealed = SEALED.map(p => {
-    const bits = !available(p) ? ["SEALED", "FINAL WHISTLE"] : p.season ? ["SEALED", "ALL FOUR QUARTERS", kes(p.price[0])] : ["SEALED", n.short.toUpperCase(), n.left + " LEFT", kes(priceOf(p, n))];
+    const bits = !available(p) ? ["SEALED", "FINAL WHISTLE"] : p.season ? ["SEALED", "ALL FOUR QUARTERS", kes(p.price[0])] : ["SEALED", n.short.toUpperCase(), n.left + " LEFT", p.price && kes(priceOf(p, n))].filter(Boolean);
     return el("a.card", { href: available(p) && linked(p) ? p.link : "#/open/lineup" }, pics(p), el("b", {}, p.name), p.includes && el("span", {}, p.includes), el("span", {}, bits.join(" · ")));
   });
   const unsealed = UNSEALED.map(p => {
@@ -59,7 +59,7 @@ const section = (id, cls, ...kids) => el("section" + cls, { id }, el("div.in", {
 const LINKS = [["seal", "The seal"], ["drop", "The drop"], ["lineup", "Lineup"], ["clock", "Shot clock"], ["box", "The box"]];
 let seen, heroSeen;
 function open() {
-  const n = selling(), from = n ? Math.min(...SEALED.filter(p => !p.season).map(p => priceOf(p, n))) : null, now = n ? wave(n) : -1;
+  const n = selling(), from = n ? Math.min(...SEALED.filter(p => !p.season && p.price).map(p => priceOf(p, n))) : null, now = n ? wave(n) : -1;
   const anyLink = SEALED.some(linked);
 
   const hero = section("hero", ".white", el("div.split", {},
@@ -80,11 +80,11 @@ function open() {
 
   const piece = p => el("li" + (p.season ? ".season" : ""), {}, pics(p), el("div.txts", {},
     el("p.pill", {}, p.season ? "SEASON SEAL" : "SEALED"), el("p.mute", {}, p.code), el("h3", {}, p.season ? p.name + ". All four quarters." : p.name),
-    p.includes && el("p", {}, p.includes), el("p.deal", {}, [p.season ? "Every Friday" : "1 Friday", p.made && p.made + " made", kes(priceOf(p, n))].filter(Boolean).join(" · ")), claim(p)));
-  const lineup = section("lineup", ".white", el("h2", {}, "Five pieces. All sealed."), el("ul.line", {}, SEALED.map(piece)),
+    p.includes && el("p", {}, p.includes), el("p.deal", {}, [p.season ? "Every Friday" : "1 Friday", p.made && p.made + " made", p.price && kes(priceOf(p, n))].filter(Boolean).join(" · ")), claim(p)));
+  const lineup = section("lineup", ".white", el("h2", {}, (["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"][SEALED.length - 1] || SEALED.length) + " pieces. All sealed."), el("ul.line", {}, SEALED.map(piece)),
     UNSEALED.length > 0 && el("p.after", {}, "Unsealed: " + UNSEALED.map(p => p.name.toLowerCase()).join(", ") + "."), el("p.mute.after", {}, "On the bench: capri, bra, track pants and more."));
 
-  const cols = SEALED.filter(p => !p.season);
+  const cols = SEALED.filter(p => !p.season && p.price);
   const clock = section("clock", ".grey", el("h2", {}, "Early is cheaper."), el("p.lead", {}, `Each Friday has ${OPEN.perNight} numbers. The price moves twice, and only up.`),
     el("table", {}, el("caption.mute", {}, n ? `Prices in KES. Marked for ${n.long}.` : "Prices in KES."),
       el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Number"), cols.map(p => el("th", { scope: "col" }, p.name)))),
