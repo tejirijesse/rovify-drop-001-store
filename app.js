@@ -30,8 +30,7 @@ const available = p => !p.soldOut && !!(p.season ? upcoming() : selling());
 const range = i => pad(i ? OPEN.waves[i - 1] + 1 : 1, 3) + "\u2013" + pad(OPEN.waves[i], 3);
 
 // ---------- Shared pieces
-const pic = (slug, alt = "") => el("img", { src: `img/${slug}.webp`, alt, width: 1200, height: 1200, loading: "lazy" });
-const pics = p => el("div.pics" + (p.img.length > 1 ? ".two" : ""), {}, p.img.map(s => pic(s)));
+const photo = (p, view) => el("img.photo", { src: `img/worn/${p.photo}-${view}.webp`, alt: p.name + (view === "both" ? ", front and back" : ", front"), width: view === "both" ? 1536 : 768, height: 1024, loading: "lazy" });
 const tag = big => el("div.tag" + (big ? ".big" : ""), { role: "img", "aria-label": "Seal tag. Sealed. No. 038. Break at gate." },
   el("i"), el("img", { src: "symbol.svg", alt: "" }), el("b", {}, "SEALED"), el("span", {}, "No. 038"), el("small", {}, "BREAK AT GATE"));
 function claim(p, cls = "btn") {
@@ -44,14 +43,14 @@ function store() {
   const n = selling();
   const sealed = SEALED.map(p => {
     const bits = !available(p) ? ["SEALED", "FINAL WHISTLE"] : p.season ? ["SEALED", "ALL FOUR QUARTERS", kes(p.price[0])] : ["SEALED", n.short.toUpperCase(), n.left + " LEFT", p.price && kes(priceOf(p, n))].filter(Boolean);
-    return el("a.card", { href: available(p) && linked(p) ? p.link : "#/open/lineup" }, pics(p), el("b", {}, p.name), p.includes && el("span", {}, p.includes), el("span", {}, bits.join(" · ")));
+    return el("a.card", { href: available(p) && linked(p) ? p.link : "#/open/lineup" }, photo(p, "front"), el("b", {}, p.name), p.includes && el("span", {}, p.includes), el("span", {}, bits.join(" · ")));
   });
   const unsealed = UNSEALED.map(p => {
     const on = p.price != null && linked(p);
-    return el(on ? "a.card" : "div.card", on ? { href: p.link } : {}, pics(p), el("b", {}, p.name), el("span", {}, ["UNSEALED", p.price != null && kes(p.price)].filter(Boolean).join(" · ")));
+    return el(on ? "a.card" : "div.card", on ? { href: p.link } : {}, el("img.photo", { src: `img/${p.img}.webp`, alt: p.name, loading: "lazy" }), el("b", {}, p.name), el("span", {}, ["UNSEALED", p.price != null && kes(p.price)].filter(Boolean).join(" · ")));
   });
   app.replaceChildren(el("div.intro", {}, el("h1", {}, "The piece is the pass."), el("p", {}, "Fridays 8, 15, 22 and 29 January, 6pm")), el("div.grid", {}, sealed, unsealed));
-  $("#foot").replaceChildren(el("p", {}, "Images are concepts. Final products may differ."));
+  $("#foot").replaceChildren(el("p", {}, "Only the named pieces are included. Images are concepts. Final products may differ."));
 }
 
 // ---------- ROVIFY OPEN page
@@ -66,7 +65,7 @@ function open() {
     el("div", {}, el("p.mute", {}, "ROVIFY OPEN · January Series"), el("h1", {}, "Sealed."), el("p.lead", {}, "The piece is the pass. Wear it in."),
       el("p.acts", {}, el("a.btn", { href: "#/open/lineup" }, "Claim your number"), el("a.txt", { href: "#/open/seal" }, "How it works ›")),
       from && el("p.mute", {}, `From ${kes(from)}. Includes one Friday.`)),
-    el("div.worn", {}, pic("performance-tee", "Black Rovify T-shirt"), tag())));
+    el("div.worn", {}, photo(SEALED[0], "front"), tag())));
 
   const seal = section("seal", ".black", el("div.split", {},
     el("div", {}, el("h2", {}, "One seal. One entry."), el("p.lead", {}, "Every sealed piece carries a numbered tag. It\u2019s checked at the gate and broken once. After that, the piece is yours and the number is on the record.")),
@@ -78,7 +77,7 @@ function open() {
     ["03", "Seal on. You\u2019re in.", "Wear it or bring it to the gate. We break the seal. Nobody else can use it."],
   ].map(([k, t, d]) => el("li", {}, el("span.mute", {}, k), el("h3", {}, t), el("p", {}, d)))));
 
-  const piece = p => el("li" + (p.season ? ".season" : ""), {}, pics(p), el("div.txts", {},
+  const piece = p => el("li" + (p.season ? ".season" : ""), {}, photo(p, "both"), el("div.txts", {},
     el("p.pill", {}, p.season ? "SEASON SEAL" : "SEALED"), el("p.mute", {}, p.code), el("h3", {}, p.season ? p.name + ". All four quarters." : p.name),
     p.includes && el("p", {}, p.includes), el("p.deal", {}, [p.season ? "Every Friday" : "1 Friday", p.made && p.made + " made", p.price && kes(priceOf(p, n))].filter(Boolean).join(" · ")), claim(p)));
   const lineup = section("lineup", ".white", el("h2", {}, (["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"][SEALED.length - 1] || SEALED.length) + " pieces. All sealed."), el("ul.line", {}, SEALED.map(piece)),
@@ -118,7 +117,7 @@ function open() {
   app.replaceChildren(sub, hero, seal, drop, lineup, clock, fridays, box, count, bar);
 
   $("#foot").replaceChildren(...["Delivery is within Nairobi only.", "Venue to be confirmed.", "If a date moves, your seal carries over or you get a full refund.",
-    "Under-18s need consent from a parent or guardian.", "Images are concepts. Final products may differ."].map(t => el("p", {}, t)));
+    "Under-18s need consent from a parent or guardian.", "Only the named pieces are included. Images are concepts. Final products may differ."].map(t => el("p", {}, t)));
 
   if ("IntersectionObserver" in window) {
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
