@@ -28,9 +28,6 @@ window.SEALED = [
 // Unsealed pieces: no entry. price: a KES amount, or null while it is not set.
 window.UNSEALED = [
   { name: "Shorts", img: ["court-shorts"], price: null, link: "" },
-  { name: "Socks", img: ["crew-socks"], price: null, link: "" },
-  { name: "Headband", img: ["performance-headband"], price: null, link: "" },
-  { name: "Cap", img: ["performance-skull-cap"], price: null, link: "" },
 ];
 
 // On the bench (not shown in the store). Photos are already in img/.
@@ -51,3 +48,6 @@ window.UNSEALED = [
 //   { slug: "field-cap", name: "Field cap" }
 //   { slug: "sports-bag", name: "Sports bag" }
 //   { slug: "train-001", name: "Training and running sneakers" }
+//   { slug: "crew-socks", name: "Crew socks" }
+//   { slug: "performance-headband", name: "Performance headband" }
+//   { slug: "performance-skull-cap", name: "Performance skull cap" }

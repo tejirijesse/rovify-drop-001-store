@@ -82,7 +82,7 @@ function open() {
     el("p.pill", {}, p.season ? "SEASON SEAL" : "SEALED"), el("p.mute", {}, p.code), el("h3", {}, p.season ? p.name + ". All four quarters." : p.name),
     el("p", {}, [p.season ? "Every Friday" : "1 Friday", p.made && p.made + " made", kes(priceOf(p, n))].filter(Boolean).join(" · ")), claim(p)));
   const lineup = section("lineup", ".white", el("h2", {}, "Five pieces. All sealed."), el("ul.line", {}, SEALED.map(piece)),
-    el("p.after", {}, "Unsealed: shorts, socks, headband, cap."), el("p.mute", {}, "On the bench: capri, bra, track pants and more."));
+    el("p.after", {}, "Unsealed: shorts."), el("p.mute", {}, "On the bench: capri, bra, track pants and more."));
 
   const cols = SEALED.filter(p => !p.season);
   const clock = section("clock", ".grey", el("h2", {}, "Early is cheaper."), el("p.lead", {}, `Each Friday has ${OPEN.perNight} numbers. The price moves twice, and only up.`),
