@@ -14,19 +14,22 @@ function el(tag, props = {}, ...kids) {
   return n;
 }
 
-// ---------- Prices, dates and tickets left
+// ---------- Prices, dates and passes
 const kes = n => "KES\u00a0" + n.toLocaleString("en-KE");
 const pad = (n, w) => String(n).padStart(w, "0");
 const day = (d, o) => new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Nairobi", ...o }).format(d);
 const nights = OPEN.nights.map(n => {
-  const start = new Date(n.start);
-  return { start, end: new Date(+start + OPEN.hours * 36e5), left: Math.max(0, OPEN.perNight - n.sold),
-    short: day(start, { day: "numeric", month: "short" }), long: "Friday " + day(start, { day: "numeric", month: "long" }) };
+  const start = new Date(n);
+  return { start, end: new Date(+start + OPEN.hours * 36e5), long: "Friday " + day(start, { day: "numeric", month: "long" }) };
 });
-const onSale = n => n.start > Date.now() && n.left > 0;
 const upcoming = () => nights.find(n => n.start > Date.now());
 const live = () => nights.find(n => n.start <= Date.now() && Date.now() < n.end);
-const available = p => !p.soldOut && !!(p.season ? upcoming() : nights.find(onSale));
+const open = () => OPEN.sold < OPEN.passes && !!upcoming();
+const available = p => !p.soldOut && open();
+function season() { // counts down once Fridays have passed, so the promise stays true
+  const n = nights.filter(x => x.start > Date.now()).length;
+  return "Season pass: " + (n === nights.length ? `all ${n} Fridays.` : n > 1 ? `the last ${n} Fridays.` : "the last Friday.");
+}
 
 // ---------- Pictures and colours
 const COLOURS = { black: "Black", sage: "Sage" };
@@ -81,7 +84,7 @@ function store() {
     el("div.intro", {}, el("p.kick", {}, "Rovify Open \u00b7 Basketball and football"), el("h1", {}, "Legacy Tickets"),
       el("p.lead", {}, "For the legacy fans. Every ticket comes with Rovify merch. Wear it to get in."),
       el("p.mute", {}, "Fridays 8, 15, 22, 29 January, 6pm"), el("p.mute", {}, OPEN.venue), swatches()),
-    el("div.grid", {}, PIECES.map(p => el("a.card", { href: "#/buy/" + p.photo }, art(p, "front"), el("b", {}, p.name), el("span", {}, available(p) ? kes(p.price) : "Sold out")))));
+    el("div.grid", {}, PIECES.map(p => el("a.card", { href: "#/buy/" + p.photo }, art(p, "front"), el("b", {}, p.name), el("span", {}, available(p) ? kes(p.price) : "Sold out"), available(p) && el("small", {}, season())))));
   foot.textContent = "";
 }
 
@@ -89,7 +92,7 @@ function store() {
 function how() {
   app.replaceChildren(
     el("div.how", {}, el("p.kick", {}, "Every ticket comes with Rovify merch"), el("h1", {}, "How your ticket works."),
-      el("ol", {}, ["Pick your piece and your Friday.", "We email your pick-up date.", "Wear it to the game. That\u2019s your ticket."].map((t, i) => el("li", {}, el("span", {}, String(i + 1)), t))),
+      el("ol", {}, ["Pick your piece. It covers all 4 Fridays.", "We email your pick-up date.", "Wear it to the game. That\u2019s your ticket."].map((t, i) => el("li", {}, el("span", {}, String(i + 1)), t))),
       el("h2", { id: "cdTitle" }),
       el("div.cd", { id: "cd", role: "timer" }, ["days", "hours", "minutes", "seconds"].map(u => el("p", {}, el("b", { "data-u": u }, "00"), u))),
       el("a.btn", { href: "#/" }, "Get yours")));
@@ -97,23 +100,21 @@ function how() {
   tick();
 }
 
-// ---------- Buy: colour, size, Friday, details, pay
+// ---------- Buy: colour, size, details, pay
 const pills = (name, label, items) => el("fieldset", {}, el("legend", {}, label), el("div.pills", {}, items.map(x =>
-  el("label", {}, el("input", { type: "radio", name, value: x.value, required: true, disabled: x.off, checked: x.on }), el("span", {}, x.value, x.note && el("small", {}, x.note))))));
+  el("label", {}, el("input", { type: "radio", name, value: x.value, required: true, checked: x.on }), el("span", {}, x.value)))));
 const field = (name, label, props) => el("label.field", {}, label, el("input", { name, required: true, ...props }));
 let draft = {}; // what the buyer typed, kept while they look around, gone when the page closes
 const back = () => el("a.back", { href: "#/" }, "\u2190 All pieces");
 function buy(p) {
-  const first = nights.find(onSale);
   const form = el("form", { oninput: () => { draft = { ...draft, ...Object.fromEntries(new FormData(form)) }; }, onsubmit: e => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(form));
-    pay({ ...d, piece: p, colour: COLOURS[colour], night: p.season ? "All four Fridays" : nights.find(n => n.short === d.friday).long });
+    pay({ ...d, piece: p, colour: COLOURS[colour], pass: season() });
   } },
-    el("h1", {}, p.name), el("p.price", {}, kes(p.price)), el("p.lead", {}, p.about), p.includes && el("p.mute", {}, p.includes), swatches(),
+    el("h1", {}, p.name), el("p.price", {}, kes(p.price)), available(p) && el("p.mute", {}, season()), el("p.lead", {}, p.about), p.includes && el("p.mute", {}, p.includes), swatches(),
     available(p) ? [
       pills("size", "Size", OPEN.sizes.map(value => ({ value, on: value === draft.size }))),
-      !p.season && pills("friday", "Friday", nights.map(n => ({ value: n.short, note: !onSale(n) && "Closed", off: !onSale(n), on: onSale(n) && (draft.friday ? n.short === draft.friday : n === first) }))),
       field("name", "Name", { autocomplete: "name", value: draft.name }),
       field("email", "Email, for your pick-up date", { type: "email", autocomplete: "email", value: draft.email }),
       field("phone", "Phone", { type: "tel", autocomplete: "tel", value: draft.phone, pattern: "[+0-9 ]{9,16}", title: "Your phone number" }),
@@ -134,7 +135,7 @@ async function pay(o) {
   const row = (display_name, value) => ({ display_name, variable_name: display_name.toLowerCase(), value });
   new window.PaystackPop().newTransaction({
     key: OPEN.paystackKey, email: o.email, amount: o.piece.price * 100, currency: "KES",
-    metadata: { custom_fields: [row("Piece", `${o.piece.code} ${o.piece.name}`), row("Colour", o.colour), row("Size", o.size), row("Friday", o.night), row("Name", o.name), row("Phone", o.phone)] },
+    metadata: { custom_fields: [row("Piece", `${o.piece.code} ${o.piece.name}`), row("Colour", o.colour), row("Size", o.size), row("Pass", o.pass), row("Name", o.name), row("Phone", o.phone)] },
     onSuccess: t => ticket(o, t.reference, OPEN.paystackKey.startsWith("pk_test_")),
   });
 }
@@ -160,7 +161,7 @@ function ticket(o, ref, test) {
   draft = {};
   app.replaceChildren(el("div.done", {}, el("h1", { tabindex: "-1" }, "You\u2019re legacy."),
     el("div.ticket", {}, el("img", { src: "symbol.svg", alt: "" }), el("b", {}, "Legacy Ticket"), el("div.shot", {}, art(o.piece, "front")),
-      el("p", {}, [o.piece.name, o.colour, o.size].join(" \u00b7 ")), el("p", {}, o.night + ", 6pm"), el("p", {}, OPEN.venue),
+      el("p", {}, [o.piece.name, o.colour, o.size].join(" \u00b7 ")), el("p", {}, o.pass), el("p", {}, "Fridays, 6pm"), el("p", {}, OPEN.venue),
       el("p.mute", {}, ref), test && el("span.test", {}, "TEST, NOT VALID")),
     el("p.next", {}, "We\u2019ll email your pick-up date. Wear it to get in. Now it counts."),
     el("a.btn", { href: "#/" }, "Done")));
@@ -169,10 +170,10 @@ function ticket(o, ref, test) {
 }
 
 // ---------- Banner and countdown
-const phase = () => [upcoming(), live(), nights.find(onSale)].map(x => nights.indexOf(x)).join();
+const phase = () => [upcoming(), live()].map(x => nights.indexOf(x)).join();
 let last = phase();
 function banner() {
-  const n = nights.find(onSale), l = live();
+  const n = open() && upcoming(), l = live();
   $("#banner").textContent = l ? "Live now" : n ? `Next: ${n.long}, 6pm` : "Sold out";
 }
 function tick() {

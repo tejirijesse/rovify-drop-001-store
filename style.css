@@ -28,7 +28,7 @@ footer nav button{min-height:44px;padding:0;font-weight:600}footer nav button:ho
 .swatches{display:flex;gap:20px}.intro .swatches{justify-content:center;margin-top:20px}.swatches button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0;color:var(--mute)}.swatches [aria-pressed=true]{color:var(--ink);font-weight:600}
 .swatches i{width:20px;height:20px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px #fff,0 0 0 3px var(--line)}.swatches .sage{background:#c8cec4}.swatches [aria-pressed=true] i{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
 .grid{display:flex;flex-wrap:wrap;justify-content:center;gap:72px 16px;max-width:1240px;margin:auto;padding:0 24px 96px}
-.card{flex:0 0 calc((100% - 32px)/3);text-align:center}.card b,.card span{display:block}.card b{font-size:16px}.card span{color:var(--mute)}.card .art{transition:transform .5s cubic-bezier(.2,.7,.2,1)}@media(hover:hover){.card:hover .art{transform:scale(1.035)}}
+.card{flex:0 0 calc((100% - 32px)/3);text-align:center}.card b,.card span{display:block}.card b{font-size:16px}.card span{color:var(--mute)}.card small{display:block;margin-top:2px;color:var(--mute);font-size:13px;text-wrap:balance}.card .art{transition:transform .5s cubic-bezier(.2,.7,.2,1)}@media(hover:hover){.card:hover .art{transform:scale(1.035)}}
 .art{display:block;width:100%;height:auto}.card .art{margin-bottom:12px}
 footer{padding:clamp(64px,10vw,128px) 24px 40px;background:var(--ink);color:#fff;font-size:15px;text-align:center}
 .counts{display:flex;justify-content:center;gap:.22em;font-size:min(13vw,220px);font-weight:600;line-height:.9;letter-spacing:-.035em;text-transform:uppercase;white-space:nowrap}

@@ -10,7 +10,7 @@ Then open http://localhost:3064.
 
 Pages: `#/` (store), `#/buy/<piece>` (choose and pay) and `#/open` (how it works).
 
-- `products.js`: everything you change. Prices, sizes, the Paystack public key, and how many tickets are sold for each Friday
+- `products.js`: everything you change. Prices, sizes, the Paystack public key, and how many season passes are sold
 - `app.js`: builds the pages
 - `img/sealed/`: product pictures, front and back
 
@@ -22,8 +22,8 @@ Pages: `#/` (store), `#/buy/<piece>` (choose and pay) and `#/open` (how it works
 - `pk_test_...`: the real Paystack checkout in test mode
 - `pk_live_...`: real payments
 
-Only ever use the public key. The amount is sent from the buyer's browser, so check each order's amount in Paystack before you ship. Colour, size, Friday, name and phone are sent with the payment. Buyers are told their pick-up date comes by email: send it yourself to the addresses in Paystack.
+Only ever use the public key. The amount is sent from the buyer's browser, so check each order's amount in Paystack before you ship. Colour, size, pass, name and phone are sent with the payment. Buyers are told their pick-up date comes by email: send it yourself to the addresses in Paystack.
 
-After sales, update `sold` for each Friday in `products.js` and push.
+Every piece is a season pass for all four Fridays. After sales, update `sold` in `products.js` and push. The store closes when it reaches `passes`.
 
 The pictures show plain garments generated in Canva, with the official logos added by `tools/place_logos.py`, which also makes the sage colour from the same pictures. `tools/garments.py` holds the earlier drawn versions; its `render` step overwrites `img/sealed/`.
