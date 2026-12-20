@@ -1,23 +1,39 @@
 // Edit this file to change the store.
 
-// The Paystack storefront address. Products can be bought once this and their price are set.
-window.PAYSTACK_URL = "";
+window.OPEN = {
+  perNight: 125,          // numbers for each Friday
+  waves: [50, 100, 125],  // the price moves after number 50 and after number 100
+  hours: 4,               // how long "Live now" shows after tip-off
 
-// The products on the page, in order. price: a number in KES, or null while it is not set.
-window.PRODUCTS = [
-  { slug: "performance-tee", name: "T-shirt", entry: "Entry to 1 Friday", price: null },
-  { slug: "court-jersey", name: "Jersey", entry: "Entry to 1 Friday", price: null },
-  { slug: "womens-court-jersey", name: "Women's jersey", entry: "Entry to 1 Friday", price: null },
-  { slug: "oversized-hoodie", name: "Hoodie", entry: "Entry to all 4 Fridays", price: null },
-  { slug: "court-shorts", name: "Shorts", entry: "No entry", price: null },
-  { slug: "crew-socks", name: "Socks", entry: "No entry", price: null },
-  { slug: "performance-headband", name: "Headband", entry: "No entry", price: null },
-  { slug: "performance-skull-cap", name: "Skull cap", entry: "No entry", price: null },
+  // UPDATE "sold" BY HAND from your Paystack orders. Every count and price on the site follows it.
+  nights: [
+    { start: "2027-01-08T18:00:00+03:00", label: "Night one", sold: 0 },
+    { start: "2027-01-15T18:00:00+03:00", label: "Night two", sold: 0 },
+    { start: "2027-01-22T18:00:00+03:00", label: "Knockouts", sold: 0 },
+    { start: "2027-01-29T18:00:00+03:00", label: "Final", sold: 0 },
+  ],
+};
+
+// Sealed pieces. price: one KES amount for each wave. link: the piece's Paystack payment link.
+// The button stays off until the link is filled in. When the price moves, change it in Paystack too.
+window.SEALED = [
+  { code: "RV-01", name: "T-shirt", img: ["performance-tee"], price: [1500, 1800, 2000], link: "" },
+  { code: "RV-02", name: "Long sleeve", img: ["performance-long-sleeve"], price: [2000, 2300, 2500], link: "" },
+  { code: "RV-03", name: "Jersey", img: ["court-jersey"], price: [2500, 2800, 3000], link: "" },
+  { code: "RV-04", name: "Ladies\u2019 set", img: ["womens-court-jersey", "court-shorts"], made: 30, price: [3500, 3800, 4000], link: "" },
+  // The season seal: one price, every Friday. Set soldOut to true when all 50 are gone.
+  { code: "RV-05", name: "Hoodie", img: ["oversized-hoodie"], made: 50, season: true, price: [4500], soldOut: false, link: "" },
 ];
 
-// Not shown yet. To release one, copy its line into the list above and add its entry and price.
-// Their photos are already in img/.
-//   { slug: "performance-long-sleeve", name: "Long-sleeve performance T-shirt" }
+// Unsealed pieces: no entry. price: a KES amount, or null while it is not set.
+window.UNSEALED = [
+  { name: "Shorts", img: ["court-shorts"], price: null, link: "" },
+  { name: "Socks", img: ["crew-socks"], price: null, link: "" },
+  { name: "Headband", img: ["performance-headband"], price: null, link: "" },
+  { name: "Cap", img: ["performance-skull-cap"], price: null, link: "" },
+];
+
+// On the bench (not shown in the store). Photos are already in img/.
 //   { slug: "fitted-performance-tee", name: "Fitted performance T-shirt" }
 //   { slug: "compression-shorts", name: "Compression shorts" }
 //   { slug: "capri-leggings", name: "Capri leggings" }

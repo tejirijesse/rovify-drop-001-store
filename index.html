@@ -4,20 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ROVIFY OPEN</title>
-<meta name="description" content="Rovify Open. Your top is your ticket. Fridays 8, 15, 22 and 29 January, 6pm.">
+<meta name="description" content="ROVIFY OPEN, January Series. The piece is the pass. Fridays 8, 15, 22 and 29 January 2027, 6pm, Nairobi.">
 <link rel="icon" href="symbol.svg">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a id="banner" href="#/open"></a>
 <header>
-  <h1><img src="wordmark.svg" alt="ROVIFY"></h1>
-  <p><b>Your top is your ticket.</b></p>
-  <p>Fridays 8, 15, 22 and 29 January, 6pm</p>
-  <p id="soon">On sale soon</p>
+  <button id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button>
+  <a class="logo" href="#/" aria-label="Rovify, store"><img src="wordmark.svg" alt="ROVIFY"></a>
+  <nav id="menu" aria-label="Menu" hidden>
+    <a href="#/">Store</a><a href="#/open">ROVIFY OPEN</a><a href="#/open/lineup">Lineup</a><a href="#/open/drop">The drop</a>
+  </nav>
 </header>
-<main id="grid"></main>
-<footer>Images are concepts. Final products may differ.</footer>
-<noscript>Please turn on JavaScript to see the collection.</noscript>
+<main id="app"></main>
+<footer id="foot"></footer>
+<noscript>Please turn on JavaScript to see the store.</noscript>
 <script src="products.js"></script><script src="app.js"></script>
 </body>
 </html>

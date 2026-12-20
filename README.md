@@ -1,6 +1,6 @@
 # ROVIFY Drop 001
 
-One-page store for Rovify Open. Plain HTML, CSS and JavaScript, with no build step.
+Store for Rovify Open. Plain HTML, CSS and JavaScript, with no build step.
 
 Run it:
 
@@ -8,8 +8,14 @@ Run it:
 
 Then open http://localhost:3064.
 
-- `products.js`: the Paystack link, and each product's name, entry and price
-- `index.html`: the dates
+Pages: `#/` (store) and `#/open` (the Sealed page).
+
+- `products.js`: everything you change. Paystack links, prices, and how many numbers are sold for each Friday
+- `app.js`: builds the pages
 - `img/`: product photos
 
-Images are concepts. Products can be bought once the Paystack link and their price are set.
+## Keeping the numbers right
+
+The site cannot read Paystack by itself. After sales, update `sold` for each Friday in `products.js` and push. The numbers left, the price wave and the banner all follow it. When a Friday passes number 50 or 100, change the price in Paystack too.
+
+Images are concepts.
