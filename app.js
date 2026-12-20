@@ -50,7 +50,7 @@ function store() {
     return el(on ? "a.card" : "div.card", on ? { href: p.link } : {}, el("img.art", { src: `img/${p.img}.webp`, alt: p.name, loading: "lazy" }), el("b", {}, p.name), el("span", {}, p.price != null ? kes(p.price) : "Soon"));
   });
   app.replaceChildren(el("div.intro", {}, el("h1", {}, "The piece is the pass."), el("p", {}, "Fridays 8, 15, 22 and 29 January, 6pm")), el("div.grid", {}, sealed, unsealed));
-  $("#foot").replaceChildren(el("p", {}, "Pictures are drawings. Final products may differ."));
+  $("#foot").replaceChildren(el("p", {}, "Images are concepts. Final products may differ."));
 }
 
 // ---------- ROVIFY OPEN page
@@ -104,7 +104,7 @@ function open() {
     n && el("a.pillbtn", { href: "#/open/lineup" }, "Claim"));
   app.replaceChildren(sub, hero, seal, drop, lineup, clock, fridays, count, bar);
 
-  $("#foot").replaceChildren(...["Nairobi delivery only. Venue to be confirmed.", "If a date moves: your seal carries over, or a full refund.", "Under 18? A parent or guardian must agree.", "Pictures are drawings. Final products may differ."].map(t => el("p", {}, t)));
+  $("#foot").replaceChildren(...["Nairobi delivery only. Venue to be confirmed.", "If a date moves: your seal carries over, or a full refund.", "Under 18? A parent or guardian must agree.", "Images are concepts. Final products may differ."].map(t => el("p", {}, t)));
 
   if ("IntersectionObserver" in window) {
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
