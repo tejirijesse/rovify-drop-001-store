@@ -12,6 +12,11 @@ header{position:relative;z-index:6;display:flex;align-items:center;justify-conte
 #menuBtn{position:absolute;left:24px;min-height:44px;padding:0;font-weight:600}
 #menu{position:absolute;top:100%;left:0;right:0;background:#fff;padding:12px 24px 36px;box-shadow:0 100vh 0 100vh #fff;clip-path:inset(0 0 -100vh)}
 #menu a{display:block;width:max-content;font-size:32px;font-weight:600;line-height:1.5}
+#news{position:fixed;inset:auto 0 0;z-index:5;padding:20px 64px calc(20px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--line);font-size:16px;text-align:center;animation:up .5s cubic-bezier(.2,.7,.2,1)}
+#news form{display:flex;align-items:center;justify-content:center;gap:12px 24px;margin:0}#news form div{display:flex;flex:0 1 420px}#news input{flex:1;min-height:48px;padding:0 14px;border:1px solid var(--ink);border-radius:0;background:#fff;font-size:16px}#news .btn{width:auto;min-height:48px}
+.shut{position:absolute;right:12px;top:50%;width:44px;height:44px;margin-top:-22px;font-size:26px;line-height:1}
+@keyframes up{from{transform:translateY(100%)}}
+footer nav button{min-height:44px;padding:0;font-weight:600}footer nav button:hover{opacity:.7}
 /* The logo turns like a sign with the name on both faces, so it never reads backwards. */
 .logo{perspective:600px}.spin{display:grid;transform-style:preserve-3d;animation:spin 8s linear infinite}
 .spin img{grid-area:1/1;display:block;height:30px;backface-visibility:hidden;-webkit-backface-visibility:hidden}.spin img+img{transform:rotateY(180deg)}
@@ -62,6 +67,6 @@ dialog h2{font-size:32px;margin:12px 0 20px}.step{display:grid;gap:10px;align-co
 .how h2{font-size:24px}.cd{display:flex;justify-content:center;gap:clamp(16px,5vw,48px);margin:16px 0 40px}.cd b{display:block;font-size:clamp(40px,8vw,72px);line-height:1.1;font-variant-numeric:tabular-nums}.how .btn{max-width:280px;margin:auto}
 
 @media(max-width:800px){.card{flex-basis:calc(50% - 4px)}.buy{grid-template-columns:1fr;gap:8px}.buy form{margin-top:12px}.turn{max-width:min(100%,32svh)}.how ol{grid-template-columns:1fr}.how li{padding:18px}.how li span{margin-bottom:4px}}
-@media(max-width:600px){.counts{display:block;font-size:24vw}.counts span{display:block}header{height:68px}.intro{padding:28px 16px 40px}.lead{font-size:17px}.grid{gap:28px 4px;padding:0 12px 40px}#menuBtn{left:16px}#menu{padding-inline:16px}.buy{padding-inline:16px}.pills span{padding-inline:12px}}
-@media(prefers-reduced-motion:reduce){.spin,.counts span{animation:none}.body{transition:none}}
+@media(max-width:600px){#news{padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}#news form{flex-direction:column;align-items:stretch}#news form div{flex:none}.shut{top:4px;right:6px;margin:0}.counts{display:block;font-size:24vw}.counts span{display:block}header{height:68px}.intro{padding:28px 16px 40px}.lead{font-size:17px}.grid{gap:28px 4px;padding:0 12px 40px}#menuBtn{left:16px}#menu{padding-inline:16px}.buy{padding-inline:16px}.pills span{padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){.spin,.counts span,#news{animation:none}.body{transition:none}}
 ::view-transition-group(*){animation-duration:.45s;animation-timing-function:cubic-bezier(.3,.7,.2,1)}::view-transition-old(root),::view-transition-new(root){animation-duration:.3s}

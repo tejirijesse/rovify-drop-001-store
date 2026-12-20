@@ -12,6 +12,10 @@ window.OPEN = {
   //   pk_live_... real payments
   paystackKey: "",
 
+  // Newsletter: the form address from your email service (for Mailchimp, the "action" link in its embedded form),
+  // and the name that service gives the email box. Empty address: the sign-up is a demo and saves nothing.
+  newsletter: { url: "", field: "EMAIL" },
+
   // UPDATE "sold" BY HAND from your Paystack orders.
   nights: [
     { start: "2027-01-08T18:00:00+03:00", sold: 0 },

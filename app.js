@@ -187,6 +187,28 @@ function tick() {
   cd.querySelectorAll("[data-u]").forEach(b => b.textContent = pad(v[b.dataset.u], 2));
 }
 
+// ---------- Newsletter: slides up once on the store page, and opens again from the footer
+const news = $("#news"), newsBtn = $("#newsBtn"), { url: newsUrl, field: newsField } = OPEN.newsletter;
+const newsKey = newsUrl ? "news" : "news-demo"; // trying the demo does not hide the real sign-up later
+const remember = v => { try { if (v) localStorage.setItem(newsKey, v); return localStorage.getItem(newsKey); } catch { return v; } };
+let newsDone = !!remember();
+function showNews(asked) {
+  const close = () => { news.hidden = true; newsDone = true; remember("done"); };
+  const input = el("input", { type: "email", name: newsField, required: true, autocomplete: "email", placeholder: "Email address", "aria-label": "Email address" });
+  news.replaceChildren(
+    el("form", { action: newsUrl || null, method: "post", target: "_blank", onsubmit: e => {
+      if (!newsUrl) e.preventDefault();
+      setTimeout(() => news.replaceChildren(el("p", { role: "status" }, newsUrl ? "One last step in the new tab." : "Demo only. Your email was not saved."), shut(close)));
+      newsDone = true; remember("done");
+    } }, el("b", {}, newsUrl ? "Be first. Get Rovify updates." : "Be first. Get Rovify updates. (Demo)"), el("div", {}, input, el("button.btn", {}, "Join"))),
+    shut(close));
+  news.hidden = false;
+  if (asked) input.focus();
+}
+const shut = onclick => el("button.shut", { type: "button", "aria-label": "Close newsletter", onclick }, "\u00d7");
+newsBtn.onclick = () => showNews(true);
+addEventListener("scroll", () => { if (!newsDone && !page.length && news.hidden && scrollY > 300) showNews(); }, { passive: true });
+
 // ---------- Menu and pages: #/, #/open, #/buy/<photo>
 function toggle(on) { menu.hidden = !on; menuBtn.setAttribute("aria-expanded", on); menuBtn.textContent = on ? "Close" : "Menu"; }
 menuBtn.onclick = () => toggle(menu.hidden);
@@ -209,7 +231,7 @@ function route() {
   if (next[0] === "open" && next[1] === "lineup") next = []; // old shared links
   if (next[0] !== "open" && !PIECES.some(p => next[0] === "buy" && p.photo === next[1])) next = [];
   $("dialog")?.close(); toggle(false);
-  const swap = () => { page = next; draw(); scrollTo({ top: next.length ? 0 : storeY, behavior: "instant" }); };
+  const swap = () => { page = next; news.hidden = true; draw(); scrollTo({ top: next.length ? 0 : storeY, behavior: "instant" }); };
   if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return swap();
   const name = x => { if (x) x.style.viewTransitionName = "piece"; return x; };
   let img = next[0] === "buy" && !was.length ? name(cardOf(next[1])) : null;
