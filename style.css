@@ -25,7 +25,13 @@ header{position:relative;z-index:6;display:flex;align-items:center;justify-conte
 .grid{display:flex;flex-wrap:wrap;justify-content:center;gap:72px 16px;max-width:1240px;margin:auto;padding:0 24px 96px}
 .card{flex:0 0 calc((100% - 32px)/3);text-align:center}.card b,.card span{display:block}.card b{font-size:16px}.card span{color:var(--mute)}.card .art{transition:transform .5s cubic-bezier(.2,.7,.2,1)}@media(hover:hover){.card:hover .art{transform:scale(1.035)}}
 .art{display:block;width:100%;height:auto}.card .art{margin-bottom:12px}
-#foot{max-width:640px;margin:auto;padding:0 16px 32px;color:var(--mute);font-size:12px;text-align:center}
+footer{padding:clamp(64px,10vw,128px) 24px 40px;background:var(--ink);color:#fff;font-size:15px;text-align:center}
+.counts{display:flex;justify-content:center;gap:.22em;font-size:min(13vw,220px);font-weight:600;line-height:.9;letter-spacing:-.035em;text-transform:uppercase;white-space:nowrap}
+.counts span{flex:none;animation:rise 1s cubic-bezier(.2,.7,.2,1) both;animation-timeline:view();animation-range:entry 0% entry 90%}.counts span:nth-child(2){animation-range:entry 15% entry 105%}.counts span:nth-child(3){animation-range:entry 30% entry 120%}
+@keyframes rise{from{opacity:0;transform:translateY(.5em)}}
+.cause{max-width:24em;margin:clamp(32px,5vw,56px) auto 0;font-size:20px;line-height:1.4;text-wrap:balance}
+footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px;margin:36px 0 8px}footer nav a{display:flex;align-items:center;min-height:44px;font-weight:600}footer a:hover{opacity:.7}footer p a{display:inline-block;padding:12px 0;font-weight:600}
+#foot{max-width:640px;margin:28px auto 0;color:#b5b5b5;font-size:13px}#foot:empty{display:none}
 
 .back{grid-column:1/-1;justify-self:start;display:flex;align-items:center;min-height:44px;font-weight:600}.price{font-size:20px}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:0 26px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-weight:600;font-size:15px}
@@ -56,6 +62,6 @@ dialog h2{font-size:32px;margin:12px 0 20px}.step{display:grid;gap:10px;align-co
 .how h2{font-size:24px}.cd{display:flex;justify-content:center;gap:clamp(16px,5vw,48px);margin:16px 0 40px}.cd b{display:block;font-size:clamp(40px,8vw,72px);line-height:1.1;font-variant-numeric:tabular-nums}.how .btn{max-width:280px;margin:auto}
 
 @media(max-width:800px){.card{flex-basis:calc(50% - 4px)}.buy{grid-template-columns:1fr;gap:8px}.buy form{margin-top:12px}.turn{max-width:min(100%,32svh)}.how ol{grid-template-columns:1fr}.how li{padding:18px}.how li span{margin-bottom:4px}}
-@media(max-width:600px){header{height:68px}.intro{padding:28px 16px 40px}.lead{font-size:17px}.grid{gap:28px 4px;padding:0 12px 40px}#menuBtn{left:16px}#menu{padding-inline:16px}.buy{padding-inline:16px}.pills span{padding-inline:12px}}
-@media(prefers-reduced-motion:reduce){.spin{animation:none}.body{transition:none}}
+@media(max-width:600px){.counts{display:block;font-size:24vw}.counts span{display:block}header{height:68px}.intro{padding:28px 16px 40px}.lead{font-size:17px}.grid{gap:28px 4px;padding:0 12px 40px}#menuBtn{left:16px}#menu{padding-inline:16px}.buy{padding-inline:16px}.pills span{padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){.spin,.counts span{animation:none}.body{transition:none}}
 ::view-transition-group(*){animation-duration:.45s;animation-timing-function:cubic-bezier(.3,.7,.2,1)}::view-transition-old(root),::view-transition-new(root){animation-duration:.3s}

@@ -82,7 +82,7 @@ function store() {
       el("p.lead", {}, "For the legacy fans. Every ticket comes with Rovify merch. Wear it to get in."),
       el("p.mute", {}, "Fridays 8, 15, 22, 29 January, 6pm"), el("p.mute", {}, OPEN.venue), swatches()),
     el("div.grid", {}, PIECES.map(p => el("a.card", { href: "#/buy/" + p.photo }, art(p, "front"), el("b", {}, p.name), el("span", {}, available(p) ? kes(p.price) : "Sold out")))));
-  foot.textContent = "Images are concepts. Final products may differ.";
+  foot.textContent = "";
 }
 
 // ---------- How it works
@@ -162,7 +162,7 @@ function ticket(o, ref, test) {
     el("div.ticket", {}, el("img", { src: "symbol.svg", alt: "" }), el("b", {}, "Legacy Ticket"), el("div.shot", {}, art(o.piece, "front")),
       el("p", {}, [o.piece.name, o.colour, o.size].join(" \u00b7 ")), el("p", {}, o.night + ", 6pm"), el("p", {}, OPEN.venue),
       el("p.mute", {}, ref), test && el("span.test", {}, "TEST, NOT VALID")),
-    el("p.next", {}, "We\u2019ll email your pick-up date. Wear it to get in."),
+    el("p.next", {}, "We\u2019ll email your pick-up date. Wear it to get in. Now it counts."),
     el("a.btn", { href: "#/" }, "Done")));
   foot.textContent = "";
   scrollTo({ top: 0, behavior: "instant" }); app.querySelector("h1").focus({ preventScroll: true });

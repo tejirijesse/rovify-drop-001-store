@@ -26,4 +26,4 @@ Only ever use the public key. The amount is sent from the buyer's browser, so ch
 
 After sales, update `sold` for each Friday in `products.js` and push.
 
-The pieces are concept images: plain garments generated in Canva, with the official logos added by `tools/place_logos.py`, which also makes the sage colour from the same pictures. Final products may differ. `tools/garments.py` holds the earlier drawn versions; its `render` step overwrites `img/sealed/`.
+The pictures show plain garments generated in Canva, with the official logos added by `tools/place_logos.py`, which also makes the sage colour from the same pictures. `tools/garments.py` holds the earlier drawn versions; its `render` step overwrites `img/sealed/`.
