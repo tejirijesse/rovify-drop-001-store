@@ -35,89 +35,76 @@ const tag = big => el("div.tag" + (big ? ".big" : ""), { role: "img", "aria-labe
   el("i"), el("img", { src: "symbol.svg", alt: "" }), el("b", {}, "SEALED"), el("span", {}, "No. 038"), el("small", {}, "BREAK AT GATE"));
 function claim(p, cls = "btn") {
   if (!available(p)) return el("span." + cls + ".off", {}, "Final whistle");
-  return linked(p) ? el("a." + cls, { href: p.link, "aria-label": `Claim your number: ${p.name}` }, "Claim your number") : el("span." + cls + ".off", {}, "Claims open soon");
+  return linked(p) ? el("a." + cls, { href: p.link, "aria-label": `Claim your number: ${p.name}` }, "Claim") : el("span." + cls + ".off", {}, "Soon");
 }
 
 // ---------- Store page
 function store() {
   const n = selling();
   const sealed = SEALED.map(p => {
-    const bits = !available(p) ? ["SEALED", "FINAL WHISTLE"] : p.season ? ["SEALED", "ALL FOUR QUARTERS", kes(p.price[0])] : ["SEALED", n.short.toUpperCase(), n.left + " LEFT", p.price && kes(priceOf(p, n))].filter(Boolean);
-    return el("a.card", { href: available(p) && linked(p) ? p.link : "#/open/lineup" }, art(p, "front"), el("b", {}, p.name), p.includes && el("span", {}, p.includes), el("span", {}, bits.join(" · ")));
+    const bits = !available(p) ? ["Final whistle"] : [p.price ? kes(priceOf(p, n)) : "Soon"];
+    return el("a.card", { href: available(p) && linked(p) ? p.link : "#/open/lineup" }, art(p, "front"), el("b", {}, p.name), el("span", {}, bits[0]));
   });
   const unsealed = UNSEALED.map(p => {
     const on = p.price != null && linked(p);
-    return el(on ? "a.card" : "div.card", on ? { href: p.link } : {}, el("img.art", { src: `img/${p.img}.webp`, alt: p.name, loading: "lazy" }), el("b", {}, p.name), el("span", {}, ["UNSEALED", p.price != null && kes(p.price)].filter(Boolean).join(" · ")));
+    return el(on ? "a.card" : "div.card", on ? { href: p.link } : {}, el("img.art", { src: `img/${p.img}.webp`, alt: p.name, loading: "lazy" }), el("b", {}, p.name), el("span", {}, p.price != null ? kes(p.price) : "Soon"));
   });
   app.replaceChildren(el("div.intro", {}, el("h1", {}, "The piece is the pass."), el("p", {}, "Fridays 8, 15, 22 and 29 January, 6pm")), el("div.grid", {}, sealed, unsealed));
-  $("#foot").replaceChildren(el("p", {}, "Only the named pieces are included. Product pictures are drawings. Final products may differ."));
+  $("#foot").replaceChildren(el("p", {}, "Pictures are drawings. Final products may differ."));
 }
 
 // ---------- ROVIFY OPEN page
 const section = (id, cls, ...kids) => el("section" + cls, { id }, el("div.in", {}, kids));
-const LINKS = [["seal", "The seal"], ["drop", "The drop"], ["lineup", "Lineup"], ["clock", "Shot clock"], ["box", "The box"]];
+const LINKS = [["drop", "How it works"], ["lineup", "Lineup"], ["clock", "Prices"]];
 let seen, heroSeen;
 function open() {
   const n = selling(), from = n ? Math.min(...SEALED.filter(p => !p.season && p.price).map(p => priceOf(p, n))) : null, now = n ? wave(n) : -1;
-  const anyLink = SEALED.some(linked);
-
+  
   const hero = section("hero", ".white", el("div.split", {},
-    el("div", {}, el("p.mute", {}, "ROVIFY OPEN · January Series"), el("h1", {}, "Sealed."), el("p.lead", {}, "The piece is the pass. Wear it in."),
-      el("p.acts", {}, el("a.btn", { href: "#/open/lineup" }, "Claim your number"), el("a.txt", { href: "#/open/seal" }, "How it works ›")),
-      from && el("p.mute", {}, `From ${kes(from)}. Includes one Friday.`)),
+    el("div", {}, el("h1", {}, "Sealed."), el("p.lead", {}, "The piece is the pass."),
+      el("p.acts", {}, el("a.btn", { href: "#/open/lineup" }, "Claim")),
+      from && el("p.mute", {}, `From ${kes(from)}. One Friday.`)),
     el("div.worn", {}, art(SEALED[0], "front"), tag())));
 
   const seal = section("seal", ".black", el("div.split", {},
-    el("div", {}, el("h2", {}, "One seal. One entry."), el("p.lead", {}, "Every sealed piece carries a numbered tag. It\u2019s checked at the gate and broken once. After that, the piece is yours and the number is on the record.")),
+    el("div", {}, el("h2", {}, "One seal. One entry."), el("p.lead", {}, "Don\u2019t break it. We will.")),
     el("div.hang", {}, tag(true))));
 
-  const drop = section("drop", ".grey", el("h2", {}, "From claim to court."), el("ol.three", {}, [
-    ["01", "Claim your number.", "Pick a piece, a size and a Friday. You get the next number in the run."],
-    ["02", "The drop.", "It lands at your door in Nairobi before Thursday, boxed and sealed."],
-    ["03", "Seal on. You\u2019re in.", "Wear it or bring it to the gate. We break the seal. Nobody else can use it."],
-  ].map(([k, t, d]) => el("li", {}, el("span.mute", {}, k), el("h3", {}, t), el("p", {}, d)))));
+  const drop = section("drop", ".grey", el("ol.three", {}, ["Pick a piece and a Friday.", "It lands before Thursday.", "Seal on. You\u2019re in."]
+    .map((t, i) => el("li", {}, el("span.mute", {}, pad(i + 1, 2)), el("h2", {}, t)))));
 
   const piece = p => el("li" + (p.season ? ".season" : ""), {}, el("div.pair", {}, art(p, "front"), art(p, "back")), el("div.txts", {},
-    el("p.pill", {}, p.season ? "SEASON SEAL" : "SEALED"), el("p.mute", {}, p.code), el("h3", {}, p.season ? p.name + ". All four quarters." : p.name),
-    p.includes && el("p", {}, p.includes), el("p.deal", {}, [p.season ? "Every Friday" : "1 Friday", p.made && p.made + " made", p.price && kes(priceOf(p, n))].filter(Boolean).join(" · ")), claim(p)));
-  const lineup = section("lineup", ".white", el("h2", {}, (["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"][SEALED.length - 1] || SEALED.length) + " pieces. All sealed."), el("ul.line", {}, SEALED.map(piece)),
-    UNSEALED.length > 0 && el("p.after", {}, "Unsealed: " + UNSEALED.map(p => p.name.toLowerCase()).join(", ") + "."), el("p.mute.after", {}, "On the bench: capri, bra, track pants and more."));
+    el("h3", {}, p.name), p.includes && el("p", {}, p.includes),
+    el("p.deal", {}, [p.season && "All four Fridays", p.price && kes(priceOf(p, n)), p.made && p.made + " made"].filter(Boolean).join(" · ") || "\u00a0"), claim(p)));
+  const lineup = section("lineup", ".white", el("h2", {}, "All sealed."), el("ul.line", {}, SEALED.map(piece)),
+    UNSEALED.length > 0 && el("p.after", {}, "Unsealed: " + UNSEALED.map(p => p.name.toLowerCase()).join(", ") + "."));
 
   const cols = SEALED.filter(p => !p.season && p.price);
-  const clock = section("clock", ".grey", el("h2", {}, "Early is cheaper."), el("p.lead", {}, `Each Friday has ${OPEN.perNight} numbers. The price moves twice, and only up.`),
-    el("table", {}, el("caption.mute", {}, n ? `Prices in KES. Marked for ${n.long}.` : "Prices in KES."),
-      el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Number"), cols.map(p => el("th", { scope: "col" }, p.name)))),
+  const clock = section("clock", ".grey", el("h2", {}, "Early is cheaper."),
+    el("table", {}, el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Number"), cols.map(p => el("th", { scope: "col" }, p.name)))),
       el("tbody", {}, OPEN.waves.map((w, i) => el("tr" + (i === now ? ".now" : ""), {},
-        el("th", { scope: "row" }, range(i), el("small", {}, i < now || now < 0 ? "Gone" : i > now ? (i === OPEN.waves.length - 1 ? "Last call" : "Next") : i === OPEN.waves.length - 1 ? "Last call" : anyLink ? "Open now" : "Opens first")),
+        el("th", { scope: "row" }, range(i), (i < now || now < 0) && el("small", {}, "Gone")),
         cols.map(p => el("td", {}, p.price[i].toLocaleString("en-KE"))))))));
 
   const fridays = section("fridays", ".black", el("h2", {}, "Numbers left."), el("ul.four", {}, nights.map((x, i) => {
     const out = !x.left || x.start <= Date.now(), isLive = x === live();
-    return el("li" + (i === nights.length - 1 ? ".final" : ""), {}, el("h3", {}, x.short + " January"), el("p.mute", {}, x.label),
+    return el("li" + (i === nights.length - 1 ? ".final" : ""), {}, el("h3", {}, x.short + " January"), 
       out ? el("p.num.word", {}, isLive ? "Live now" : "Final whistle") : el("p.num", {}, String(x.left)),
-      el("p.mute", {}, out ? "\u00a0" : `of ${OPEN.perNight} left`),
+      el("p.mute", {}, out ? "\u00a0" : x.label),
       el("div.prog", { "aria-hidden": "true" }, el("i", { style: `width:${out ? 0 : x.left / OPEN.perNight * 100}%` })));
   })));
 
-  const box = section("box", ".white", el("div.split", {}, el("div.boxart", { role: "img", "aria-label": "A black Rovify box, closed with a numbered seal" },
-      el("div.lid"), el("div.base", {}, el("img", { src: "wordmark.svg", alt: "" })), tag()),
-    el("div", {}, el("h2", {}, "Don\u2019t break it. We will."), el("dl", {}, [
-      ["Outside", "ROVIFY. Sealed. Your number."], ["Inside the lid", "Don\u2019t break it. We will."],
-      ["The card", "Wear it in. Seal on. One seal. One entry."], ["After the final", "No. 038 was there."],
-    ].map(([a, b]) => el("div", {}, el("dt.mute", {}, a), el("dd", {}, b)))))));
-
   const count = section("count", ".black.mid", el("h2", { id: "cdTitle" }), el("div.cd", { id: "cd", role: "timer" },
       ["days", "hours", "minutes", "seconds"].map(u => el("p", {}, el("b", { "data-u": u }, "00"), el("span.mute", {}, u)))),
-    el("a.btn", { href: "#/open/lineup" }, "Claim your number"), el("p.lead", {}, "Now it counts."));
+    el("a.btn", { href: "#/open/lineup" }, "Claim"));
 
   const sub = el("nav.sub", { "aria-label": "ROVIFY OPEN" }, el("a.name", { href: "#/open" }, "ROVIFY OPEN"),
     el("div", {}, LINKS.map(([id, t]) => el("a", { href: "#/open/" + id }, t))), el("a.pillbtn", { href: "#/open/lineup" }, "Claim"));
-  const bar = el("div.bar", { hidden: true }, el("p", {}, el("span.nm", {}, "ROVIFY OPEN · "), n ? `${n.short} · ${n.left} numbers left · from ${kes(from)}` : "Final whistle"),
+  const bar = el("div.bar", { hidden: true }, el("p", {}, n ? `From ${kes(from)}` : "Final whistle"),
     n && el("a.pillbtn", { href: "#/open/lineup" }, "Claim"));
-  app.replaceChildren(sub, hero, seal, drop, lineup, clock, fridays, box, count, bar);
+  app.replaceChildren(sub, hero, seal, drop, lineup, clock, fridays, count, bar);
 
-  $("#foot").replaceChildren(...["Delivery is within Nairobi only.", "Venue to be confirmed.", "If a date moves, your seal carries over or you get a full refund.",
-    "Under-18s need consent from a parent or guardian.", "Only the named pieces are included. Product pictures are drawings. Final products may differ."].map(t => el("p", {}, t)));
+  $("#foot").replaceChildren(...["Nairobi delivery only. Venue to be confirmed.", "If a date moves: your seal carries over, or a full refund.", "Under 18? A parent or guardian must agree.", "Pictures are drawings. Final products may differ."].map(t => el("p", {}, t)));
 
   if ("IntersectionObserver" in window) {
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -135,8 +122,7 @@ const phase = () => [upcoming(), live(), selling()].map(x => nights.indexOf(x)).
 let last = phase();
 function banner() {
   const n = selling(), l = live();
-  const next = n && OPEN.waves[wave(n)] < OPEN.perNight ? "SHOT CLOCK AT " + pad(OPEN.waves[wave(n)] + 1, 3) : "LAST CALL";
-  $("#banner").textContent = l ? `${l.short.toUpperCase()} · LIVE NOW` : n ? `${n.short.toUpperCase()} · ${n.left} NUMBERS LEFT · ${next}` : "ROVIFY OPEN · FINAL WHISTLE";
+  $("#banner").textContent = l ? `${l.short.toUpperCase()} · LIVE NOW` : n ? `${n.short.toUpperCase()} · ${n.left} LEFT` : "ROVIFY OPEN · FINAL WHISTLE";
 }
 function tick() {
   if (phase() !== last) { last = phase(); banner(); return draw(); } // a night has started or ended

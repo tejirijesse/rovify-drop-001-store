@@ -22,7 +22,7 @@ window.SEALED = [
   { code: "RV-02", name: "Long sleeve", photo: "long-sleeve", price: [2000, 2300, 2500], link: "" },
   { code: "RV-03", name: "Jersey", includes: "Jersey and shorts", photo: "jersey", price: [2500, 2800, 3000], link: "" },
   { code: "RV-04", name: "Ladies\u2019 set", includes: "Jersey and shorts", photo: "ladies-set", made: 30, price: [3500, 3800, 4000], link: "" },
-  { code: "RV-06", name: "Ladies\u2019 T-shirt set", includes: "Performance T-shirt and compression shorts", photo: "ladies-t-shirt-set", price: null, link: "" },
+  { code: "RV-06", name: "Ladies\u2019 T-shirt set", includes: "T-shirt and compression shorts", photo: "ladies-t-shirt-set", price: null, link: "" },
   // The season seal: one price, every Friday. Set soldOut to true when all 50 are gone.
   { code: "RV-05", name: "Hoodie", photo: "hoodie", made: 50, season: true, price: [4500], soldOut: false, link: "" },
 ];
