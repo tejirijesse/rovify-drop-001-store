@@ -1,1 +1,1 @@
-window.PHOTOS = []; // written by tools/cut.py: products that have a photo in img/
+window.PHOTOS = ["capri-leggings", "compression-shorts", "core-tee", "court-jersey", "court-shorts", "crewneck-sweatshirt", "fitted-performance-tee", "fitted-zip-jacket", "heritage-football-polo", "longline-track-shorts", "oversized-hoodie", "performance-long-sleeve", "performance-tee", "quarter-zip-top", "racerback-sports-bra", "track-pants", "windbreaker", "womens-court-jersey"]; // written by tools/cut.py

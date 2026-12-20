@@ -36,6 +36,6 @@ window.PRODUCTS = [
   P("performance-headband", "Performance headband", "accessories", "drop", ONE),
   P("crew-socks", "Crew socks", "accessories", "drop", ["S/M", "L/XL"]),
   P("field-cap", "Field cap", "accessories", "later", ONE),
-  P("sports-bag", "Sports bag", "accessories", "later", ONE),
+  P("sports-bag", "Sports bag", "accessories", "drop", ONE),
   P("train-001", "Training and running sneakers", "footwear", "dev", []),
 ];
