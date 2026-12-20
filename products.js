@@ -1,41 +1,37 @@
 // Edit this file to change the store.
-// status: "drop" = first drop, "later" = later release, "dev" = in development (cannot be added to the bag)
-// price: a number in KES, or null while it is not set
-const APPAREL = ["XS", "S", "M", "L", "XL", "XXL"], ONE = ["ONE SIZE"];
-const P = (slug, name, group, status, sizes = APPAREL, price = null) => ({ slug, name, group, status, sizes, price });
-window.GROUPS = [
-  ["basketball", "Basketball", "Court 001"],
-  ["women", "Women", "Performance 001"],
-  ["lifestyle", "Lifestyle", ""],
-  ["womens-lifestyle", "Women's lifestyle", ""],
-  ["accessories", "Accessories", ""],
-  ["footwear", "Footwear", "Train 001"],
-];
+
+// The Paystack storefront address. Products can be bought once this and their price are set.
+window.PAYSTACK_URL = "";
+
+// The products on the page, in order. price: a number in KES, or null while it is not set.
 window.PRODUCTS = [
-  P("court-jersey", "Sleeveless basketball jersey", "basketball", "drop"),
-  P("court-shorts", "Basketball shorts", "basketball", "drop"),
-  P("performance-tee", "Short-sleeve performance T-shirt", "basketball", "drop"),
-  P("performance-long-sleeve", "Long-sleeve performance T-shirt", "basketball", "drop"),
-  P("womens-court-jersey", "Women's basketball jersey", "basketball", "drop"),
-  P("fitted-performance-tee", "Fitted performance T-shirt", "women", "drop"),
-  P("compression-shorts", "Compression shorts", "women", "drop"),
-  P("capri-leggings", "Capri leggings", "women", "drop"),
-  P("racerback-sports-bra", "Racerback sports bra", "women", "drop"),
-  P("oversized-hoodie", "Oversized hoodie", "lifestyle", "drop"),
-  P("core-tee", "Core T-shirt", "lifestyle", "later"),
-  P("crewneck-sweatshirt", "Crewneck sweatshirt", "lifestyle", "later"),
-  P("windbreaker", "Windbreaker", "lifestyle", "later"),
-  P("track-pants", "Track pants", "lifestyle", "later"),
-  P("longline-track-shorts", "Longline track shorts", "lifestyle", "later"),
-  P("heritage-football-polo", "Heritage football polo", "lifestyle", "later"),
-  P("fitted-zip-jacket", "Fitted zip-up jacket", "womens-lifestyle", "later"),
-  P("flared-pants", "Flared pants", "womens-lifestyle", "later"),
-  P("quarter-zip-top", "Quarter-zip top", "womens-lifestyle", "later"),
-  P("performance-skort", "Performance skort", "womens-lifestyle", "later"),
-  P("performance-skull-cap", "Performance skull cap", "accessories", "drop", ONE),
-  P("performance-headband", "Performance headband", "accessories", "drop", ONE),
-  P("crew-socks", "Crew socks", "accessories", "drop", ["S/M", "L/XL"]),
-  P("field-cap", "Field cap", "accessories", "later", ONE),
-  P("sports-bag", "Sports bag", "accessories", "drop", ONE),
-  P("train-001", "Training and running sneakers", "footwear", "dev", []),
+  { slug: "performance-tee", name: "T-shirt", entry: "Entry to 1 Friday", price: null },
+  { slug: "court-jersey", name: "Jersey", entry: "Entry to 1 Friday", price: null },
+  { slug: "womens-court-jersey", name: "Women's jersey", entry: "Entry to 1 Friday", price: null },
+  { slug: "oversized-hoodie", name: "Hoodie", entry: "Entry to all 4 Fridays", price: null },
+  { slug: "court-shorts", name: "Shorts", entry: "No entry", price: null },
+  { slug: "crew-socks", name: "Socks", entry: "No entry", price: null },
+  { slug: "performance-headband", name: "Headband", entry: "No entry", price: null },
+  { slug: "performance-skull-cap", name: "Skull cap", entry: "No entry", price: null },
 ];
+
+// Not shown yet. To release one, copy its line into the list above and add its entry and price.
+// Their photos are already in img/.
+//   { slug: "performance-long-sleeve", name: "Long-sleeve performance T-shirt" }
+//   { slug: "fitted-performance-tee", name: "Fitted performance T-shirt" }
+//   { slug: "compression-shorts", name: "Compression shorts" }
+//   { slug: "capri-leggings", name: "Capri leggings" }
+//   { slug: "racerback-sports-bra", name: "Racerback sports bra" }
+//   { slug: "core-tee", name: "Core T-shirt" }
+//   { slug: "crewneck-sweatshirt", name: "Crewneck sweatshirt" }
+//   { slug: "windbreaker", name: "Windbreaker" }
+//   { slug: "track-pants", name: "Track pants" }
+//   { slug: "longline-track-shorts", name: "Longline track shorts" }
+//   { slug: "heritage-football-polo", name: "Heritage football polo" }
+//   { slug: "fitted-zip-jacket", name: "Fitted zip-up jacket" }
+//   { slug: "flared-pants", name: "Flared pants" }
+//   { slug: "quarter-zip-top", name: "Quarter-zip top" }
+//   { slug: "performance-skort", name: "Performance skort" }
+//   { slug: "field-cap", name: "Field cap" }
+//   { slug: "sports-bag", name: "Sports bag" }
+//   { slug: "train-001", name: "Training and running sneakers" }

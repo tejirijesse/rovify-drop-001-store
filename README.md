@@ -1,6 +1,6 @@
 # ROVIFY Drop 001
 
-Catalogue store for the 26 proposed Drop 001 products. Plain HTML, CSS and JavaScript, with no build step.
+One-page store for Rovify Open. Plain HTML, CSS and JavaScript, with no build step.
 
 Run it:
 
@@ -8,8 +8,8 @@ Run it:
 
 Then open http://localhost:3064.
 
-- `products.js`: names, sizes, prices and release status
-- `img/`: product photos; `photos.js` lists which products have one
-- `art/`: stand-in drawings, made by `tools/draw.py`, shown until a photo exists
+- `products.js`: the Paystack link, and each product's name, entry and price
+- `index.html`: the dates
+- `img/`: product photos
 
-The catalogue is a proposal, not a manufacturing order. Images are concepts. Prices are not set and checkout is not connected.
+Images are concepts. Products can be bought once the Paystack link and their price are set.
