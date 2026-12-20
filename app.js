@@ -1,180 +1,169 @@
 (() => {
-const $ = s => document.querySelector(s), app = $("#app"), menu = $("#menu"), menuBtn = $("#menuBtn");
-const { OPEN, SEALED, UNSEALED } = window;
+const $ = s => document.querySelector(s), app = $("#app"), foot = $("#foot"), menu = $("#menu"), menuBtn = $("#menuBtn");
+const { OPEN, PIECES } = window;
 
 // Builds an element. Text always goes in as text, never as HTML.
 function el(tag, props = {}, ...kids) {
   const [name, ...cls] = tag.split("."), n = document.createElement(name || "div");
   if (cls.length) n.className = cls.join(" ");
-  for (const [k, v] of Object.entries(props)) if (v != null && v !== false) n.setAttribute(k, v === true ? "" : v);
+  for (const [k, v] of Object.entries(props)) {
+    if (typeof v === "function") n[k] = v;
+    else if (v != null && v !== false) n.setAttribute(k, v === true ? "" : v);
+  }
   n.append(...kids.flat().filter(k => k != null && k !== false));
   return n;
 }
 
-// ---------- Numbers, prices and dates
+// ---------- Prices, dates and tickets left
 const kes = n => "KES\u00a0" + n.toLocaleString("en-KE");
 const pad = (n, w) => String(n).padStart(w, "0");
 const day = (d, o) => new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Nairobi", ...o }).format(d);
 const nights = OPEN.nights.map(n => {
-  const start = new Date(n.start), sold = Math.min(Math.max(n.sold, 0), OPEN.perNight);
-  return { ...n, start, end: new Date(+start + OPEN.hours * 36e5), left: OPEN.perNight - sold, sold,
-    short: "Fri " + day(start, { day: "2-digit" }), long: "Friday " + day(start, { day: "numeric", month: "long" }) };
+  const start = new Date(n.start);
+  return { start, end: new Date(+start + OPEN.hours * 36e5), left: Math.max(0, OPEN.perNight - n.sold),
+    short: day(start, { day: "numeric", month: "short" }), long: "Friday " + day(start, { day: "numeric", month: "long" }) };
 });
-const wave = n => { const i = OPEN.waves.findIndex(w => n.sold < w); return i < 0 ? OPEN.waves.length - 1 : i; };
+const onSale = n => n.start > Date.now() && n.left > 0;
 const upcoming = () => nights.find(n => n.start > Date.now());
 const live = () => nights.find(n => n.start <= Date.now() && Date.now() < n.end);
-const selling = () => nights.find(n => n.start > Date.now() && n.left > 0); // the Friday the prices and counts are for
-const priceOf = (p, n) => !p.price ? null : p.season || !n ? p.price[0] : p.price[wave(n)] ?? p.price[0];
-const linked = p => p.price != null && /^https:\/\//.test(p.link); // no price, no sale
-const available = p => !p.soldOut && !!(p.season ? upcoming() : selling());
-const range = i => pad(i ? OPEN.waves[i - 1] + 1 : 1, 3) + "\u2013" + pad(OPEN.waves[i], 3);
+const available = p => !p.soldOut && !!(p.season ? upcoming() : nights.find(onSale));
 
-// ---------- Shared pieces
+// ---------- Pictures and colours
 const COLOURS = { black: "Black", sage: "Sage" };
-let colour = "black"; // the colour on show, on both pages
+let colour = "black"; // the colour on show, on every page
 const pic = (photo, side) => `img/sealed/${photo}${colour === "black" ? "" : "-" + colour}-${side}.webp`;
-const art = (p, side) => el("img.art", { src: pic(p.photo, side), "data-photo": p.photo, "data-side": side, alt: `${p.name}, ${side}`, width: 1000, height: 1200, loading: "lazy" });
-const tag = big => el("div.tag" + (big ? ".big" : ""), { role: "img", "aria-label": "Seal tag. Sealed. No. 038. Break at gate." },
-  el("i"), el("img", { src: "symbol.svg", alt: "" }), el("b", {}, "SEALED"), el("span", {}, "No. 038"), el("small", {}, "BREAK AT GATE"));
-const swatches = () => {
-  const box = el("div.swatches", { role: "group", "aria-label": "Colour" }, Object.entries(COLOURS).map(([id, name]) =>
-    el("button", { type: "button", "data-colour": id, "aria-pressed": String(id === colour) }, el("i." + id), name)));
-  box.onclick = e => {
-    const b = e.target.closest("button"); if (!b) return;
-    colour = b.dataset.colour;
-    app.querySelectorAll("[data-colour]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.colour === colour)));
-    app.querySelectorAll("[data-photo]").forEach(x => { x.src = pic(x.dataset.photo, x.dataset.side); });
-  };
-  return box;
-};
-function claim(p, cls = "btn") {
-  if (!available(p)) return el("span." + cls + ".off", {}, "Final whistle");
-  return linked(p) ? el("a." + cls, { href: p.link, "aria-label": `Claim your number: ${p.name}` }, "Claim") : el("span." + cls + ".off", {}, "Soon");
-}
+const art = (p, side) => el("img.art", { src: pic(p.photo, side), "data-photo": p.photo, "data-side": side, alt: `${p.name}, ${side}`, width: 1000, height: 1200 });
+const swatches = () => el("div.swatches", { role: "group", "aria-label": "Colour", onclick: e => {
+  const b = e.target.closest("button"); if (!b) return;
+  colour = b.dataset.colour;
+  app.querySelectorAll("[data-colour]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.colour === colour)));
+  app.querySelectorAll("[data-photo]").forEach(x => { x.src = pic(x.dataset.photo, x.dataset.side); });
+} }, Object.entries(COLOURS).map(([id, name]) =>
+  el("button", { type: "button", "data-colour": id, "aria-pressed": String(id === colour) }, el("i." + id), name)));
 
-// ---------- Store page
+// ---------- Store
 function store() {
-  const n = selling();
-  const sealed = SEALED.map(p => {
-    const bits = !available(p) ? ["Final whistle"] : [p.price ? kes(priceOf(p, n)) : "Soon"];
-    return el("a.card", { href: available(p) && linked(p) ? p.link : "#/open/lineup" }, art(p, "front"), el("b", {}, p.name), el("span", {}, bits[0]));
-  });
-  const unsealed = UNSEALED.map(p => {
-    const on = p.price != null && linked(p);
-    return el(on ? "a.card" : "div.card", on ? { href: p.link } : {}, el("img.art", { src: `img/${p.img}.webp`, alt: p.name, loading: "lazy" }), el("b", {}, p.name), el("span", {}, p.price != null ? kes(p.price) : "Soon"));
-  });
-  app.replaceChildren(el("div.intro", {}, el("h1", {}, "The piece is the pass."), el("p", {}, "Fridays 8, 15, 22 and 29 January, 6pm"), el("p", {}, OPEN.venue), swatches()), el("div.grid", {}, sealed, unsealed));
-  $("#foot").replaceChildren(el("p", {}, "Images are concepts. Final products may differ."));
+  app.replaceChildren(
+    el("div.intro", {}, el("h1", {}, "Legacy Tickets"), el("p", {}, "Fridays 8, 15, 22, 29 January, 6pm"), el("p", {}, OPEN.venue), swatches()),
+    el("div.grid", {}, PIECES.map(p => el("a.card", { href: "#/buy/" + p.photo }, art(p, "front"), el("b", {}, p.name), el("span", {}, available(p) ? kes(p.price) : "Sold out")))));
+  foot.textContent = "Images are concepts. Final products may differ.";
 }
 
-// ---------- ROVIFY OPEN page
-const section = (id, cls, ...kids) => el("section" + cls, { id }, el("div.in", {}, kids));
-const rising = SEALED.some(p => p.price?.length > 1); // the price table only shows when prices rise
-const LINKS = [["drop", "How it works"], ["lineup", "Lineup"], rising && ["clock", "Prices"]].filter(Boolean);
-let seen, heroSeen;
-function open() {
-  const n = selling(), from = n ? Math.min(...SEALED.filter(p => !p.season && p.price).map(p => priceOf(p, n))) : null, now = n ? wave(n) : -1;
-  
-  const hero = section("hero", ".white", el("div.split", {},
-    el("div", {}, el("h1", {}, "Sealed."), el("p.lead", {}, "The piece is the pass."),
-      el("p.acts", {}, el("a.btn", { href: "#/open/lineup" }, "Claim")),
-      from && el("p.mute", {}, `From ${kes(from)}. One Friday.`)),
-    el("div.worn", {}, art(SEALED[0], "front"), tag())));
-
-  const seal = section("seal", ".black", el("div.split", {},
-    el("div", {}, el("h2", {}, "One seal. One entry."), el("p.lead", {}, "Don\u2019t break it. We will.")),
-    el("div.hang", {}, tag(true))));
-
-  const drop = section("drop", ".grey", el("ol.three", {}, ["Pick a piece and a Friday.", "It lands before Thursday.", "Seal on. You\u2019re in."]
-    .map((t, i) => el("li", {}, el("span.mute", {}, pad(i + 1, 2)), el("h2", {}, t)))));
-
-  const piece = p => el("li" + (p.season ? ".season" : ""), {}, el("div.pair", {}, art(p, "front"), art(p, "back")), el("div.txts", {},
-    el("h3", {}, p.name), p.includes && el("p", {}, p.includes),
-    el("p.deal", {}, [p.season && "All four Fridays", p.price && kes(priceOf(p, n)), p.made && p.made + " made"].filter(Boolean).join(" · ") || "\u00a0"), claim(p)));
-  const lineup = section("lineup", ".white", el("h2", {}, "All sealed."), swatches(), el("ul.line", {}, SEALED.map(piece)),
-    UNSEALED.length > 0 && el("p.after", {}, "Unsealed: " + UNSEALED.map(p => p.name.toLowerCase()).join(", ") + "."));
-
-  const cols = SEALED.filter(p => !p.season && p.price);
-  const clock = rising && section("clock", ".grey", el("h2", {}, "Early is cheaper."),
-    el("table", {}, el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Number"), cols.map(p => el("th", { scope: "col" }, p.name)))),
-      el("tbody", {}, OPEN.waves.map((w, i) => el("tr" + (i === now ? ".now" : ""), {},
-        el("th", { scope: "row" }, range(i), (i < now || now < 0) && el("small", {}, "Gone")),
-        cols.map(p => el("td", {}, (p.price[i] ?? p.price[0]).toLocaleString("en-KE"))))))));
-
-  const fridays = section("fridays", ".black", el("h2", {}, "Numbers left."), el("ul.four", {}, nights.map((x, i) => {
-    const out = !x.left || x.start <= Date.now(), isLive = x === live();
-    return el("li" + (i === nights.length - 1 ? ".final" : ""), {}, el("h3", {}, x.short + " January"), 
-      out ? el("p.num.word", {}, isLive ? "Live now" : "Final whistle") : el("p.num", {}, String(x.left)),
-      el("p.mute", {}, out ? "\u00a0" : x.label),
-      el("div.prog", { "aria-hidden": "true" }, el("i", { style: `width:${out ? 0 : x.left / OPEN.perNight * 100}%` })));
-  })));
-
-  const count = section("count", ".black.mid", el("h2", { id: "cdTitle" }), el("p.lead", {}, OPEN.venue), el("div.cd", { id: "cd", role: "timer" },
-      ["days", "hours", "minutes", "seconds"].map(u => el("p", {}, el("b", { "data-u": u }, "00"), el("span.mute", {}, u)))),
-    el("a.btn", { href: "#/open/lineup" }, "Claim"));
-
-  const sub = el("nav.sub", { "aria-label": "ROVIFY OPEN" }, el("a.name", { href: "#/open" }, "ROVIFY OPEN"),
-    el("div", {}, LINKS.map(([id, t]) => el("a", { href: "#/open/" + id }, t))), el("a.pillbtn", { href: "#/open/lineup" }, "Claim"));
-  const bar = el("div.bar", { hidden: true }, el("p", {}, n ? `From ${kes(from)}` : "Final whistle"),
-    n && el("a.pillbtn", { href: "#/open/lineup" }, "Claim"));
-  app.replaceChildren(...[sub, hero, seal, drop, lineup, clock, fridays, count, bar].filter(Boolean));
-
-  $("#foot").replaceChildren(...["Nairobi delivery only.", "If a date moves: your seal carries over, or a full refund.", "Under 18? A parent or guardian must agree.", "Images are concepts. Final products may differ."].map(t => el("p", {}, t)));
-
-  if ("IntersectionObserver" in window) {
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove("wait"); seen.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
-      app.querySelectorAll("section:not(#hero) .in").forEach(x => { x.classList.add("wait"); seen.observe(x); });
-    }
-    heroSeen = new IntersectionObserver(([e]) => { bar.hidden = e.isIntersecting || e.boundingClientRect.top > 0; });
-    heroSeen.observe(hero);
-  }
+// ---------- How it works
+function how() {
+  app.replaceChildren(
+    el("div.how", {}, el("h1", {}, "The piece is the pass."),
+      el("ol", {}, ["Pick a piece and a Friday.", "It lands before Thursday.", "Wear it in. Keep it."].map((t, i) => el("li", {}, el("span", {}, String(i + 1)), t))),
+      el("h2", { id: "cdTitle" }),
+      el("div.cd", { id: "cd", role: "timer" }, ["days", "hours", "minutes", "seconds"].map(u => el("p", {}, el("b", { "data-u": u }, "00"), u))),
+      el("a.btn", { href: "#/" }, "Get yours")));
+  foot.textContent = "If a date moves, your ticket carries over or you get a full refund.";
   tick();
 }
 
-// ---------- Banner, countdown
-const phase = () => [upcoming(), live(), selling()].map(x => nights.indexOf(x)).join();
+// ---------- Buy: colour, size, Friday, details, pay
+const pills = (name, label, items) => el("fieldset", {}, el("legend", {}, label), el("div.pills", {}, items.map(x =>
+  el("label", {}, el("input", { type: "radio", name, value: x.value, required: true, disabled: x.off, checked: x.on }), el("span", {}, x.value, x.note && el("small", {}, x.note))))));
+const field = (name, label, props) => el("label.field", {}, label, el("input", { name, required: true, ...props }));
+function buy(p) {
+  const first = nights.find(onSale);
+  const form = el("form", { onsubmit: e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form));
+    pay({ ...d, piece: p, colour: COLOURS[colour], night: p.season ? "All four Fridays" : nights.find(n => n.short === d.friday).long });
+  } },
+    el("h1", {}, p.name), el("p", {}, kes(p.price)), p.includes && el("p.mute", {}, p.includes), swatches(),
+    available(p) ? [
+      pills("size", "Size", OPEN.sizes.map(value => ({ value }))),
+      !p.season && pills("friday", "Friday", nights.map(n => ({ value: n.short, note: onSale(n) ? n.left + " left" : "Closed", off: !onSale(n), on: n === first }))),
+      field("name", "Name", { autocomplete: "name" }),
+      field("email", "Email", { type: "email", autocomplete: "email" }),
+      field("phone", "Phone", { type: "tel", autocomplete: "tel", pattern: "[+0-9 ]{9,16}", title: "Your phone number" }),
+      field("address", "Nairobi delivery address", { autocomplete: "street-address" }),
+      el("button.btn", {}, "Pay " + kes(p.price)),
+    ] : el("span.btn.off", {}, "Sold out"));
+  app.replaceChildren(el("div.buy", {}, el("div.pair", {}, art(p, "front"), art(p, "back")), form));
+  foot.textContent = "If a date moves, your ticket carries over or you get a full refund. Under 18? A parent or guardian must agree.";
+}
+
+// ---------- Pay: Paystack when there is a key, a pretend checkout when there is not
+let sdk;
+const loadPaystack = () => sdk ??= new Promise((ok, no) => {
+  document.head.append(el("script", { src: "https://js.paystack.co/v2/inline.js", onload: ok, onerror: () => { sdk = null; no(); } }));
+});
+async function pay(o) {
+  if (!OPEN.paystackKey) return pretend(o);
+  try { await loadPaystack(); } catch { return alert("Paystack did not open. Check your connection and try again."); }
+  const row = (display_name, value) => ({ display_name, variable_name: display_name.toLowerCase(), value });
+  new window.PaystackPop().newTransaction({
+    key: OPEN.paystackKey, email: o.email, amount: o.piece.price * 100, currency: "KES",
+    metadata: { custom_fields: [row("Piece", `${o.piece.code} ${o.piece.name}`), row("Colour", o.colour), row("Size", o.size), row("Friday", o.night), row("Name", o.name), row("Phone", o.phone), row("Address", o.address)] },
+    onSuccess: t => ticket(o, t.reference, OPEN.paystackKey.startsWith("pk_test_")),
+  });
+}
+function pretend(o) {
+  const body = el("div.step", { "aria-live": "polite" });
+  const show = (...kids) => body.replaceChildren(...kids);
+  const btn = (text, onclick, cls = "") => el("button.btn" + cls, { type: "button", onclick }, text);
+  const work = () => { show(el("p", {}, "Processing\u2026")); setTimeout(() => {
+    if (!box.open) return;
+    box.close(); ticket(o, "TEST-" + Date.now().toString(36).toUpperCase(), true);
+  }, 1200); };
+  const declined = () => show(el("p", {}, "Payment declined."), btn("Try again", choose));
+  const ask = (title, note, yes) => show(el("p", {}, title), el("p.mute", {}, note), btn(yes, work), btn("Decline", declined, ".line"));
+  const choose = () => show(
+    btn("M-PESA", () => ask("Check your phone.", o.phone, "Approve")),
+    btn("Card", () => ask("Test card", "4084 0840 8408 4081", "Pay " + kes(o.piece.price)), ".line"));
+  const box = el("dialog", { "aria-label": "Paystack test checkout", onclose: () => box.remove() },
+    el("div.top", {}, el("b", {}, "Paystack"), el("span.test", {}, "TEST"), el("button", { type: "button", "aria-label": "Close", onclick: () => box.close() }, "\u00d7")),
+    el("h2", {}, kes(o.piece.price)), body, el("p.mute", {}, "No money moves. Nothing is saved."));
+  choose(); document.body.append(box); box.showModal();
+}
+function ticket(o, ref, test) {
+  app.replaceChildren(el("div.done", {}, el("h1", { tabindex: "-1" }, "You\u2019re in."),
+    el("div.ticket", {}, el("img", { src: "symbol.svg", alt: "" }), el("b", {}, "Legacy Ticket"), art(o.piece, "front"),
+      el("p", {}, [o.piece.name, o.colour, o.size].join(" \u00b7 ")), el("p", {}, o.night + ", 6pm"), el("p", {}, OPEN.venue),
+      el("p.mute", {}, ref), test && el("span.test", {}, "TEST, NOT VALID")),
+    el("a.btn", { href: "#/" }, "Done")));
+  foot.textContent = "";
+  scrollTo({ top: 0, behavior: "instant" }); app.querySelector("h1").focus({ preventScroll: true });
+}
+
+// ---------- Banner and countdown
+const phase = () => [upcoming(), live(), nights.find(onSale)].map(x => nights.indexOf(x)).join();
 let last = phase();
 function banner() {
-  const n = selling(), l = live();
-  $("#banner").textContent = l ? `${l.short.toUpperCase()} · LIVE NOW` : n ? `${n.short.toUpperCase()} · ${n.left} LEFT` : "ROVIFY OPEN · FINAL WHISTLE";
+  const n = nights.find(onSale), l = live();
+  $("#banner").textContent = l ? "Live now" : n ? `${n.long} \u00b7 ${n.left} left` : "Sold out";
 }
 function tick() {
-  if (phase() !== last) { last = phase(); banner(); return draw(); } // a night has started or ended
+  if (phase() !== last) { last = phase(); banner(); if (page[0] !== "buy") return draw(); } // never wipe a half-filled form
   const cd = $("#cd"); if (!cd) return;
   const l = live(), n = upcoming();
   cd.hidden = !!l || !n;
-  $("#cdTitle").textContent = l ? "Live now." : n ? n.long + "." : "Final whistle.";
+  $("#cdTitle").textContent = l ? "Live now" : n ? n.long : "Final whistle";
   if (cd.hidden) return;
   const s = Math.max(0, Math.floor((n.start - Date.now()) / 1000));
   const v = { days: Math.floor(s / 86400), hours: Math.floor(s / 3600) % 24, minutes: Math.floor(s / 60) % 60, seconds: s % 60 };
   cd.querySelectorAll("[data-u]").forEach(b => b.textContent = pad(v[b.dataset.u], 2));
 }
 
-// ---------- Menu and routes: #/, #/open, #/open/<section>
+// ---------- Menu and pages: #/, #/open, #/buy/<photo>
 function toggle(on) { menu.hidden = !on; menuBtn.setAttribute("aria-expanded", on); menuBtn.textContent = on ? "Close" : "Menu"; }
 menuBtn.onclick = () => toggle(menu.hidden);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { toggle(false); menuBtn.focus(); } });
-let page;
+menu.onclick = e => { if (e.target.closest("a")) toggle(false); };
+let page = [];
 function draw() {
-  seen?.disconnect(); heroSeen?.disconnect();
-  document.body.classList.toggle("open", page === "open");
-  document.title = page === "open" ? "Sealed | ROVIFY OPEN" : "ROVIFY OPEN";
-  page === "open" ? open() : store();
+  const p = page[0] === "buy" && PIECES.find(x => x.photo === page[1]);
+  document.title = (p ? p.name : page[0] === "open" ? "How it works" : "Legacy Tickets") + " | Rovify Open";
+  p ? buy(p) : page[0] === "open" ? how() : store();
 }
 function route() {
-  const [, to, id] = location.hash.split("/"), next = to === "open" ? "open" : "store";
-  toggle(false);
-  const fresh = next !== page;
-  if (fresh) { page = next; draw(); scrollTo({ top: 0, behavior: "instant" }); }
-  const target = page === "open" && LINKS.some(l => l[0] === id) && document.getElementById(id);
-  if (target) { const x = target.querySelector(".in"); x.style.transition = "none"; x.classList.remove("wait"); } // no fade on the section you jump to
-  if (target) target.scrollIntoView({ behavior: fresh ? "instant" : "auto" }); else scrollTo({ top: 0 });
+  page = location.hash.split("/").slice(1);
+  if (page[0] === "open" && page[1] === "lineup") page = []; // old shared links
+  $("dialog")?.close(); toggle(false); draw(); scrollTo({ top: 0, behavior: "instant" });
 }
-// Tapping the same link twice should still scroll.
-document.addEventListener("click", e => { const a = e.target.closest('a[href^="#/"]'); if (a && a.getAttribute("href") === location.hash) { e.preventDefault(); route(); } });
 addEventListener("hashchange", route);
-// A shared link to a section: go there again once the page has settled, unless the visitor already scrolled.
-addEventListener("load", () => setTimeout(() => { if (scrollY < 5 && location.hash.split("/").length > 2) { page = null; route(); } }));
 banner(); route(); setInterval(tick, 1000);
 })();

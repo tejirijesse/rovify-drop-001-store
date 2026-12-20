@@ -1,6 +1,6 @@
 # ROVIFY Drop 001
 
-Store for Rovify Open. Plain HTML, CSS and JavaScript, with no build step.
+Legacy Tickets: the store for Rovify Open. Plain HTML, CSS and JavaScript, with no build step.
 
 Run it:
 
@@ -8,14 +8,22 @@ Run it:
 
 Then open http://localhost:3064.
 
-Pages: `#/` (store) and `#/open` (the Sealed page).
+Pages: `#/` (store), `#/buy/<piece>` (choose and pay) and `#/open` (how it works).
 
-- `products.js`: everything you change. Paystack links, prices, and how many numbers are sold for each Friday
+- `products.js`: everything you change. Prices, sizes, the Paystack public key, and how many tickets are sold for each Friday
 - `app.js`: builds the pages
 - `img/sealed/`: product pictures, front and back
 
-## Keeping the numbers right
+## Paystack
 
-The site cannot read Paystack by itself. After sales, update `sold` for each Friday in `products.js` and push. The numbers left and the banner follow it. Each piece has one price; the same price must be set in Paystack.
+`paystackKey` in `products.js` decides what the Pay button does:
 
-The sealed pieces are concept images: plain garments generated in Canva, with the official logos added by `tools/place_logos.py`, which also makes the sage colour from the same pictures. Final products may differ. `tools/garments.py` holds the earlier drawn versions; its `render` step overwrites `img/sealed/`.
+- empty: a pretend checkout marked TEST. No money moves and nothing is saved
+- `pk_test_...`: the real Paystack checkout in test mode
+- `pk_live_...`: real payments
+
+Only ever use the public key. The amount is sent from the buyer's browser, so check each order's amount in Paystack before you ship. Colour, size, Friday, name, phone and address are sent with the payment.
+
+After sales, update `sold` for each Friday in `products.js` and push.
+
+The pieces are concept images: plain garments generated in Canva, with the official logos added by `tools/place_logos.py`, which also makes the sage colour from the same pictures. Final products may differ. `tools/garments.py` holds the earlier drawn versions; its `render` step overwrites `img/sealed/`.
