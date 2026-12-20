@@ -30,9 +30,23 @@ const available = p => !p.soldOut && !!(p.season ? upcoming() : selling());
 const range = i => pad(i ? OPEN.waves[i - 1] + 1 : 1, 3) + "\u2013" + pad(OPEN.waves[i], 3);
 
 // ---------- Shared pieces
-const art = (p, side) => el("img.art", { src: `img/sealed/${p.photo}-${side}.webp`, alt: `${p.name}, ${side}`, width: 1000, height: 1200, loading: "lazy" });
+const COLOURS = { black: "Black", sage: "Sage" };
+let colour = "black"; // the colour on show, on both pages
+const pic = (photo, side) => `img/sealed/${photo}${colour === "black" ? "" : "-" + colour}-${side}.webp`;
+const art = (p, side) => el("img.art", { src: pic(p.photo, side), "data-photo": p.photo, "data-side": side, alt: `${p.name}, ${side}`, width: 1000, height: 1200, loading: "lazy" });
 const tag = big => el("div.tag" + (big ? ".big" : ""), { role: "img", "aria-label": "Seal tag. Sealed. No. 038. Break at gate." },
   el("i"), el("img", { src: "symbol.svg", alt: "" }), el("b", {}, "SEALED"), el("span", {}, "No. 038"), el("small", {}, "BREAK AT GATE"));
+const swatches = () => {
+  const box = el("div.swatches", { role: "group", "aria-label": "Colour" }, Object.entries(COLOURS).map(([id, name]) =>
+    el("button", { type: "button", "data-colour": id, "aria-pressed": String(id === colour) }, el("i." + id), name)));
+  box.onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    colour = b.dataset.colour;
+    app.querySelectorAll("[data-colour]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.colour === colour)));
+    app.querySelectorAll("[data-photo]").forEach(x => { x.src = pic(x.dataset.photo, x.dataset.side); });
+  };
+  return box;
+};
 function claim(p, cls = "btn") {
   if (!available(p)) return el("span." + cls + ".off", {}, "Final whistle");
   return linked(p) ? el("a." + cls, { href: p.link, "aria-label": `Claim your number: ${p.name}` }, "Claim") : el("span." + cls + ".off", {}, "Soon");
@@ -49,7 +63,7 @@ function store() {
     const on = p.price != null && linked(p);
     return el(on ? "a.card" : "div.card", on ? { href: p.link } : {}, el("img.art", { src: `img/${p.img}.webp`, alt: p.name, loading: "lazy" }), el("b", {}, p.name), el("span", {}, p.price != null ? kes(p.price) : "Soon"));
   });
-  app.replaceChildren(el("div.intro", {}, el("h1", {}, "The piece is the pass."), el("p", {}, "Fridays 8, 15, 22 and 29 January, 6pm")), el("div.grid", {}, sealed, unsealed));
+  app.replaceChildren(el("div.intro", {}, el("h1", {}, "The piece is the pass."), el("p", {}, "Fridays 8, 15, 22 and 29 January, 6pm"), swatches()), el("div.grid", {}, sealed, unsealed));
   $("#foot").replaceChildren(el("p", {}, "Images are concepts. Final products may differ."));
 }
 
@@ -76,7 +90,7 @@ function open() {
   const piece = p => el("li" + (p.season ? ".season" : ""), {}, el("div.pair", {}, art(p, "front"), art(p, "back")), el("div.txts", {},
     el("h3", {}, p.name), p.includes && el("p", {}, p.includes),
     el("p.deal", {}, [p.season && "All four Fridays", p.price && kes(priceOf(p, n)), p.made && p.made + " made"].filter(Boolean).join(" · ") || "\u00a0"), claim(p)));
-  const lineup = section("lineup", ".white", el("h2", {}, "All sealed."), el("ul.line", {}, SEALED.map(piece)),
+  const lineup = section("lineup", ".white", el("h2", {}, "All sealed."), swatches(), el("ul.line", {}, SEALED.map(piece)),
     UNSEALED.length > 0 && el("p.after", {}, "Unsealed: " + UNSEALED.map(p => p.name.toLowerCase()).join(", ") + "."));
 
   const cols = SEALED.filter(p => !p.season && p.price);
