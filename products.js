@@ -15,7 +15,7 @@ window.OPEN = {
 };
 
 // Sealed pieces. price: one KES amount for each wave, or null while it is not set. link: the piece's Paystack payment link.
-// photo: img/worn/<photo>-front.webp (store) and <photo>-both.webp (front and back, lineup).
+// photo: img/sealed/<photo>-front.webp and <photo>-back.webp, drawn by tools/garments.py.
 // The button stays off until the link is filled in. When the price moves, change it in Paystack too.
 window.SEALED = [
   { code: "RV-01", name: "T-shirt", photo: "t-shirt", price: [1500, 1800, 2000], link: "" },
