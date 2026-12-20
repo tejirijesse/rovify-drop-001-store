@@ -15,19 +15,19 @@ window.OPEN = {
   ],
 };
 
-// Sealed pieces. price: one KES amount for each wave, or null while it is not set. link: the piece's Paystack payment link.
+// Sealed pieces. price: [one KES amount], or null while it is not set. Three amounts make it rise with the waves above. link: the piece's Paystack payment link.
 // photo: img/sealed/<photo>-front.webp and <photo>-back.webp (black), <photo>-sage-front.webp and -back.webp (sage).
 // One link covers both colours, so each Paystack page must ask the buyer for colour and size.
 // The button stays off until the link is filled in. When the price moves, change it in Paystack too.
 window.SEALED = [
-  { code: "RV-01", name: "T-shirt", photo: "t-shirt", price: [1500, 1800, 2000], link: "" },
-  { code: "RV-02", name: "Long sleeve", photo: "long-sleeve", price: [2000, 2300, 2500], link: "" },
-  { code: "RV-03", name: "Jersey", includes: "Jersey and shorts", photo: "jersey", price: [2500, 2800, 3000], link: "" },
-  { code: "RV-04", name: "Ladies\u2019 set", includes: "Jersey and shorts", photo: "ladies-set", made: 30, price: [3500, 3800, 4000], link: "" },
-  { code: "RV-06", name: "Ladies\u2019 T-shirt set", includes: "T-shirt and compression shorts", photo: "ladies-t-shirt-set", price: null, link: "" },
-  { code: "RV-07", name: "Football jersey", includes: "Jersey and shorts", photo: "football-jersey", price: null, link: "" },
+  { code: "RV-01", name: "T-shirt", photo: "t-shirt", price: [2999], link: "" },
+  { code: "RV-02", name: "Long sleeve", photo: "long-sleeve", price: [3999], link: "" },
+  { code: "RV-03", name: "Jersey", includes: "Jersey and shorts", photo: "jersey", price: [4999], link: "" },
+  { code: "RV-04", name: "Ladies\u2019 set", includes: "Jersey and shorts", photo: "ladies-set", made: 30, price: [4999], link: "" },
+  { code: "RV-06", name: "Ladies\u2019 T-shirt set", includes: "T-shirt and compression shorts", photo: "ladies-t-shirt-set", price: [4999], link: "" },
+  { code: "RV-07", name: "Football jersey", includes: "Jersey and shorts", photo: "football-jersey", price: [4999], link: "" },
   // The season seal: one price, every Friday. Set soldOut to true when all 50 are gone.
-  { code: "RV-05", name: "Hoodie", photo: "hoodie", made: 50, season: true, price: [4500], soldOut: false, link: "" },
+  { code: "RV-05", name: "Hoodie", photo: "hoodie", made: 50, season: true, price: [6999], soldOut: false, link: "" },
 ];
 
 // Unsealed pieces: no entry. None on sale now. To add one:

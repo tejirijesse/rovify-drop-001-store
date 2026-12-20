@@ -24,7 +24,7 @@ const wave = n => { const i = OPEN.waves.findIndex(w => n.sold < w); return i < 
 const upcoming = () => nights.find(n => n.start > Date.now());
 const live = () => nights.find(n => n.start <= Date.now() && Date.now() < n.end);
 const selling = () => nights.find(n => n.start > Date.now() && n.left > 0); // the Friday the prices and counts are for
-const priceOf = (p, n) => !p.price ? null : p.season || !n ? p.price[0] : p.price[wave(n)];
+const priceOf = (p, n) => !p.price ? null : p.season || !n ? p.price[0] : p.price[wave(n)] ?? p.price[0];
 const linked = p => p.price != null && /^https:\/\//.test(p.link); // no price, no sale
 const available = p => !p.soldOut && !!(p.season ? upcoming() : selling());
 const range = i => pad(i ? OPEN.waves[i - 1] + 1 : 1, 3) + "\u2013" + pad(OPEN.waves[i], 3);
@@ -69,7 +69,8 @@ function store() {
 
 // ---------- ROVIFY OPEN page
 const section = (id, cls, ...kids) => el("section" + cls, { id }, el("div.in", {}, kids));
-const LINKS = [["drop", "How it works"], ["lineup", "Lineup"], ["clock", "Prices"]];
+const rising = SEALED.some(p => p.price?.length > 1); // the price table only shows when prices rise
+const LINKS = [["drop", "How it works"], ["lineup", "Lineup"], rising && ["clock", "Prices"]].filter(Boolean);
 let seen, heroSeen;
 function open() {
   const n = selling(), from = n ? Math.min(...SEALED.filter(p => !p.season && p.price).map(p => priceOf(p, n))) : null, now = n ? wave(n) : -1;
@@ -94,11 +95,11 @@ function open() {
     UNSEALED.length > 0 && el("p.after", {}, "Unsealed: " + UNSEALED.map(p => p.name.toLowerCase()).join(", ") + "."));
 
   const cols = SEALED.filter(p => !p.season && p.price);
-  const clock = section("clock", ".grey", el("h2", {}, "Early is cheaper."),
+  const clock = rising && section("clock", ".grey", el("h2", {}, "Early is cheaper."),
     el("table", {}, el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Number"), cols.map(p => el("th", { scope: "col" }, p.name)))),
       el("tbody", {}, OPEN.waves.map((w, i) => el("tr" + (i === now ? ".now" : ""), {},
         el("th", { scope: "row" }, range(i), (i < now || now < 0) && el("small", {}, "Gone")),
-        cols.map(p => el("td", {}, p.price[i].toLocaleString("en-KE"))))))));
+        cols.map(p => el("td", {}, (p.price[i] ?? p.price[0]).toLocaleString("en-KE"))))))));
 
   const fridays = section("fridays", ".black", el("h2", {}, "Numbers left."), el("ul.four", {}, nights.map((x, i) => {
     const out = !x.left || x.start <= Date.now(), isLive = x === live();
@@ -116,7 +117,7 @@ function open() {
     el("div", {}, LINKS.map(([id, t]) => el("a", { href: "#/open/" + id }, t))), el("a.pillbtn", { href: "#/open/lineup" }, "Claim"));
   const bar = el("div.bar", { hidden: true }, el("p", {}, n ? `From ${kes(from)}` : "Final whistle"),
     n && el("a.pillbtn", { href: "#/open/lineup" }, "Claim"));
-  app.replaceChildren(sub, hero, seal, drop, lineup, clock, fridays, count, bar);
+  app.replaceChildren(...[sub, hero, seal, drop, lineup, clock, fridays, count, bar].filter(Boolean));
 
   $("#foot").replaceChildren(...["Nairobi delivery only.", "If a date moves: your seal carries over, or a full refund.", "Under 18? A parent or guardian must agree.", "Images are concepts. Final products may differ."].map(t => el("p", {}, t)));
 
