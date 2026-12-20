@@ -1,6 +1,7 @@
 // Edit this file to change the store.
 
 window.OPEN = {
+  venue: "GAME Street Hub, Lang\u2019ata",
   perNight: 125,          // numbers for each Friday
   waves: [50, 100, 125],  // the price moves after number 50 and after number 100
   hours: 4,               // how long "Live now" shows after tip-off
@@ -24,6 +25,7 @@ window.SEALED = [
   { code: "RV-03", name: "Jersey", includes: "Jersey and shorts", photo: "jersey", price: [2500, 2800, 3000], link: "" },
   { code: "RV-04", name: "Ladies\u2019 set", includes: "Jersey and shorts", photo: "ladies-set", made: 30, price: [3500, 3800, 4000], link: "" },
   { code: "RV-06", name: "Ladies\u2019 T-shirt set", includes: "T-shirt and compression shorts", photo: "ladies-t-shirt-set", price: null, link: "" },
+  { code: "RV-07", name: "Football jersey", includes: "Jersey and shorts", photo: "football-jersey", price: null, link: "" },
   // The season seal: one price, every Friday. Set soldOut to true when all 50 are gone.
   { code: "RV-05", name: "Hoodie", photo: "hoodie", made: 50, season: true, price: [4500], soldOut: false, link: "" },
 ];
