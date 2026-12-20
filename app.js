@@ -17,7 +17,7 @@ menu.onclick = e => e.target.closest("a") && toggleMenu(false);
 function grid(list, title) {
   document.title = (title ? title + " | " : "") + "ROVIFY Drop 001";
   app.innerHTML = `<h1 class="sr">${title || "Rovify Drop 001"}</h1><div class="grid">` + list.map((p, i) =>
-    `<a class="card" href="#/p/${p.slug}"><img class="shot" src="${src(p)}" alt="" width="800" height="800" ${i > 7 ? 'loading="lazy"' : ""}><b>${p.name}</b><i>${note(p)}</i></a>`).join("") +
+    `<a class="card" href="#/p/${p.slug}"><img class="shot" src="${src(p)}" alt="" width="800" height="800" ${i > 7 ? 'loading="lazy"' : ""}><b>${p.name.replace("T-shirt", "<span class=\"nw\">T-shirt</span>")}</b><i>${note(p)}</i></a>`).join("") +
     `</div><footer>Images are concepts. Final products may differ.</footer>`;
 }
 function product(p) {

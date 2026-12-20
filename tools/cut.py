@@ -14,9 +14,9 @@ S = {
      ("track-pants",.78,.22,.04),("longline-track-shorts",.80,.84,.055),("heritage-football-polo",.62,.27,.05)],
  3: [("fitted-performance-tee",.62,.25,.045),("compression-shorts",.80,.78,.065),("capri-leggings",.74,.84,.04),
      ("racerback-sports-bra",.50,.86,.06),("fitted-zip-jacket",.61,.28,.045),("quarter-zip-top",.61,.28,.045)],
- 4: [("flared-pants",.66,.14,.035),("performance-skort",.78,.68,.065),("performance-skull-cap",.50,.74,.09),
+ 4: [("flared-pants",.66,.14,.035),("performance-skort",.22,.70,.065),("performance-skull-cap",.50,.66,.09),
      ("performance-headband",.50,.48,.18),("crew-socks",None,.18,.05),("field-cap",.40,.40,.12)],
- 5: [("sports-bag",.50,.60,.09),("train-001",.72,.45,.10)],
+ 5: [("sports-bag",.50,.60,.09),("train-001",.70,.46,.075)],
 }
 PATH = parse_path(re.search(r' d="([^"]+)"', open(R + "/symbol.svg").read()).group(1))
 PTS = np.array([[PATH.point(t).real, PATH.point(t).imag] for t in np.linspace(0, 1, 900)])
@@ -47,6 +47,9 @@ for n, items in S.items():
         c[~np.isin(lab[y0:y1, x0:x1], [i for i, _ in parts])] = 255
         p = Image.fromarray(c.astype("uint8")); k = 1020 / max(p.size); p = p.resize((round(p.width * k), round(p.height * k)), 1)
         o = Image.new("RGB", (1200, 1200), "white"); ox, oy = (1200 - p.width) // 2, (1200 - p.height) // 2; o.paste(p, (ox, oy))
+        if slug == "train-001":  # remove stray lettering from the tongue
+            m = Image.new("L", o.size); ImageDraw.Draw(m).polygon([(646, 417), (700, 376), (708, 386), (655, 427)], fill=255)
+            q = np.asarray(o).copy(); q[(np.asarray(m) > 0) & (q.min(2) > 45)] = (27, 27, 27); o = Image.fromarray(q)
         if sx is None:
             q = np.asarray(p.convert("L"))[int(p.height * (sy + sh / 2))] < 128; e = np.flatnonzero(np.diff(np.r_[0, q.astype(int), 0]))
             xs = [(l + r) / 2 for l, r in zip(e[::2], e[1::2]) if r - l > 60]

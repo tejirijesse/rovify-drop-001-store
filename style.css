@@ -38,3 +38,4 @@ footer{padding:0 24px 32px;color:var(--mute);font-size:12px}
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:640px){header,.grid,footer,#menu{padding-left:14px;padding-right:14px}.grid{grid-template-columns:repeat(2,1fr);gap:26px 4px}.logo img{height:18px}.pdp{grid-template-columns:1fr;padding:0 14px 32px;align-items:start}.pdp .shot{max-height:54vh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.nw{white-space:nowrap}
