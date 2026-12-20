@@ -198,9 +198,9 @@ function showNews(asked) {
   news.replaceChildren(
     el("form", { action: newsUrl || null, method: "post", target: "_blank", onsubmit: e => {
       if (!newsUrl) e.preventDefault();
-      setTimeout(() => news.replaceChildren(el("p", { role: "status" }, newsUrl ? "One last step in the new tab." : "Demo only. Your email was not saved."), shut(close)));
+      setTimeout(() => news.replaceChildren(el("p", { role: "status" }, newsUrl ? "One last step in the new tab." : "Sign-ups open soon."), shut(close)));
       newsDone = true; remember("done");
-    } }, el("b", {}, newsUrl ? "Be first. Get Rovify updates." : "Be first. Get Rovify updates. (Demo)"), el("div", {}, input, el("button.btn", {}, "Join"))),
+    } }, el("b", {}, "Be first. Get Rovify updates."), el("div", {}, input, el("button.btn", {}, "Join"))),
     shut(close));
   news.hidden = false;
   if (asked) input.focus();
