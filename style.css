@@ -16,8 +16,8 @@ header{position:relative;z-index:6;display:flex;align-items:center;justify-conte
 #menu a{display:block;width:max-content;font-size:32px;font-weight:600;line-height:1.5}
 
 .intro{padding:12px 16px 32px;text-align:center}.intro h1{font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px 8px;max-width:1100px;margin:auto;padding:0 24px 56px}
-.card{text-align:center}.card b,.card span{display:block}.card span{color:var(--mute);font-size:13px}a.card:hover{opacity:.6}
+.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:40px 8px;max-width:1100px;margin:auto;padding:0 24px 56px}
+.card{flex:0 0 calc((100% - 16px)/3);text-align:center}.card b,.card span{display:block}.card span{color:var(--mute);font-size:13px}a.card:hover{opacity:.6}
 .pics{margin-bottom:8px}.pics img{display:block;width:100%;height:auto}
 .pics.two{position:relative;aspect-ratio:1}.pics.two img{position:absolute;width:62%;mix-blend-mode:multiply}.pics.two img:first-child{left:0;top:0}.pics.two img:last-child{right:0;bottom:0}
 #foot{padding:0 16px 32px;color:var(--mute);font-size:12px;text-align:center}
@@ -52,10 +52,10 @@ a.btn:hover,a.pillbtn:hover{opacity:.8}
 
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:56px}.three li{background:#fff;padding:28px 24px 40px;font-size:16px}.three h3{font-size:24px;margin:44px 0 8px}
 .line{display:grid;grid-template-columns:repeat(4,1fr);gap:56px 12px;margin-top:56px}
-.line li{display:flex;flex-direction:column;font-size:15px}.txts{display:flex;flex-direction:column;align-items:flex-start;flex:1;padding:0 8px}.txts .btn{width:100%;margin-top:auto;padding:0 10px}.txts h3+p{margin-bottom:18px}
+.line li{display:flex;flex-direction:column;font-size:15px}.txts{display:flex;flex-direction:column;align-items:flex-start;flex:1;padding:0 8px}.txts .btn{width:100%;margin-top:auto;padding:0 10px}.txts .deal{margin-bottom:18px}
 .pill{border:1px solid currentColor;border-radius:99px;padding:1px 10px;font-size:12px;font-weight:600;margin-bottom:10px}
 .line .season{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;background:var(--ink);color:#fff}.season .pics{margin:0;background:#fff;box-shadow:inset 0 0 0 1px var(--ink);padding:4% 12%}.season .txts{justify-content:center;padding:40px}.season h3{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:4px 0 10px}.season .mute{color:#b5b5b5}.season .btn{width:auto;min-width:220px;margin-top:8px}
-.after{margin-top:48px;font-size:16px}#lineup .after+.mute{font-size:16px}
+.after{margin-top:48px;font-size:16px}.after+.after{margin-top:0}
 table{width:100%;border-collapse:collapse;margin-top:48px;font-size:18px;font-variant-numeric:tabular-nums}caption{text-align:left;font-size:14px;padding-bottom:12px}
 th,td{padding:18px 16px;text-align:right;border-top:1px solid #d4d4d4}th:first-child{text-align:left}thead th{font-size:14px;border:0;vertical-align:bottom}th small{display:block;font-size:13px;font-weight:400}
 .now{background:var(--ink);color:#fff}
@@ -68,7 +68,7 @@ dl{margin-top:40px}dl div{padding:14px 0;border-top:1px solid #ddd}dd{font-size:
 .cd{display:flex;justify-content:center;gap:clamp(14px,5vw,56px);margin:52px 0}.cd b{display:block;font-size:clamp(44px,10vw,112px);line-height:1;font-variant-numeric:tabular-nums}.mid h2+.btn{margin-top:40px}#count .lead{font-weight:600}
 .bar{position:fixed;inset:auto 0 0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #d4d4d4;font-weight:600}
 
-@media(max-width:900px){.grid,.line,.four{grid-template-columns:repeat(2,1fr)}.three{grid-template-columns:1fr}.three h3{margin-top:18px}.three li{padding:24px 20px 28px}.split{grid-template-columns:1fr;gap:40px}}
+@media(max-width:900px){.card{flex-basis:calc(50% - 4px)}.line,.four{grid-template-columns:repeat(2,1fr)}.three{grid-template-columns:1fr}.three h3{margin-top:18px}.three li{padding:24px 20px 28px}.split{grid-template-columns:1fr;gap:40px}}
 @media(max-width:600px){.grid{gap:28px 4px;padding:0 12px 40px}.card span{font-size:12px}#banner{font-size:12px}#menuBtn{left:16px}#menu{padding-inline:16px}
 .in{padding-inline:16px}.sub{padding:0 16px;gap:14px}.sub div{gap:16px;margin:0}.bar{padding-inline:16px;font-size:13px}.bar .nm{display:none}
 .line{gap:40px 8px}.txts{padding:0 4px}.line .btn{font-size:14px}.line .season{grid-template-columns:1fr}.season .txts{padding:28px 20px}

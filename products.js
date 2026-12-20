@@ -19,15 +19,15 @@ window.OPEN = {
 window.SEALED = [
   { code: "RV-01", name: "T-shirt", img: ["performance-tee"], price: [1500, 1800, 2000], link: "" },
   { code: "RV-02", name: "Long sleeve", img: ["performance-long-sleeve"], price: [2000, 2300, 2500], link: "" },
-  { code: "RV-03", name: "Jersey", img: ["court-jersey"], price: [2500, 2800, 3000], link: "" },
-  { code: "RV-04", name: "Ladies\u2019 set", img: ["womens-court-jersey", "court-shorts"], made: 30, price: [3500, 3800, 4000], link: "" },
+  { code: "RV-03", name: "Jersey", includes: "Jersey and shorts", img: ["court-jersey", "court-shorts"], price: [2500, 2800, 3000], link: "" },
+  { code: "RV-04", name: "Ladies\u2019 set", includes: "Jersey and shorts", img: ["womens-court-jersey", "court-shorts"], made: 30, price: [3500, 3800, 4000], link: "" },
   // The season seal: one price, every Friday. Set soldOut to true when all 50 are gone.
   { code: "RV-05", name: "Hoodie", img: ["oversized-hoodie"], made: 50, season: true, price: [4500], soldOut: false, link: "" },
 ];
 
-// Unsealed pieces: no entry. price: a KES amount, or null while it is not set.
+// Unsealed pieces: no entry. None on sale now. To add one:
+// { name: "Socks", img: ["crew-socks"], price: 500, link: "" },
 window.UNSEALED = [
-  { name: "Shorts", img: ["court-shorts"], price: null, link: "" },
 ];
 
 // On the bench (not shown in the store). Photos are already in img/.
