@@ -53,8 +53,14 @@ DEFS = '''<defs><linearGradient id="cloth1" x1="0" x2="1" y1="0" y2=".25"><stop 
 def chev(y, h, x=0): return f'<path fill="{GREY}" transform="translate({x - h * .508:.2f} {y}) scale({h / 1000:.4f})" d="{SYM}"/>'
 def word(y, w):
     k = w / WVB[2]; return f'<g fill="{GREY}" transform="translate({-w / 2} {y}) scale({k:.5f}) translate({-WVB[0]} {-WVB[1]})">{WIN}</g>'
-def seven(y, h):
-    w = h * .62; return f'<path fill="{GREY}" d="M{-w/2} {y}H{w/2}V{y+h*.17}L{-w*.05} {y+h}H{-w*.40}L{w*.16} {y+h*.185}H{-w/2}Z"/>'
+def number(y, h):
+    """The jersey number, 01."""
+    w, t, g, o = h * .58, h * .185, h * .12, h * .36          # digit width, stroke, gap, width of the 1
+    x = -(w + g + o) / 2; r, q = w * .46, w * .46 - t * .8; a, b = x + w + g, x + w + g + o
+    zero = f'M{x+r} {y}H{x+w-r}A{r} {r} 0 0 1 {x+w} {y+r}V{y+h-r}A{r} {r} 0 0 1 {x+w-r} {y+h}H{x+r}A{r} {r} 0 0 1 {x} {y+h-r}V{y+r}A{r} {r} 0 0 1 {x+r} {y}Z'
+    hole = f'M{x+t+q} {y+t}H{x+w-t-q}A{q} {q} 0 0 1 {x+w-t} {y+t+q}V{y+h-t-q}A{q} {q} 0 0 1 {x+w-t-q} {y+h-t}H{x+t+q}A{q} {q} 0 0 1 {x+t} {y+h-t-q}V{y+t+q}A{q} {q} 0 0 1 {x+t+q} {y+t}Z'
+    one = f'M{b-t*1.05} {y}H{b}V{y+h}H{b-t*1.05}V{y+t*1.15}L{a} {y+t*1.95}V{y+t*.95}Z'
+    return f'<path fill="{GREY}" fill-rule="evenodd" d="{zero}{hole}{one}"/>'
 
 def neck(w, top, dip, band, back):
     """Crew or mock neck. w: half width at the top. dip: how far the front drops."""
@@ -131,7 +137,7 @@ def jersey(g, back):
     s += seam(both(edge)) + stitch(both(hem))
     if g == 'm': s += line(both('M86 276 L85 318'), '#000', 1.2, .8) + stitch(both('M83.5 276 L82.5 312'))
     s += neck(*nk, back)
-    return s + (word(wm, ww) if back else chev(ch, 24 if g == 'm' else 20) + seven(sy, sh))
+    return s + (word(wm, ww) if back else chev(ch, 24 if g == 'm' else 20) + number(sy, sh))
 
 # ---------- Shorts
 def shorts(g, back):
