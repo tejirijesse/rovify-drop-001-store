@@ -35,7 +35,7 @@ function season() { // counts down once Fridays have passed, so the promise stay
 const COLOURS = { black: "Black", sage: "Sage" };
 let colour = "black"; // the colour on show, on every page
 const pic = (photo, side) => `img/sealed/${photo}${colour === "black" ? "" : "-" + colour}-${side}.webp`;
-const art = (p, side) => el("img.art", { src: pic(p.photo, side), "data-photo": p.photo, "data-side": side, alt: `${p.name}, ${side}`, width: 1000, height: 1200 });
+const art = (p, side) => el("img.art", { src: pic(p.photo, side), "data-photo": p.photo, "data-side": side, alt: `${p.name} ${p.type}, ${side}`, width: 1000, height: 1200 });
 const swatches = () => el("div.swatches", { role: "group", "aria-label": "Colour", onclick: e => {
   const b = e.target.closest("button"); if (!b) return;
   colour = b.dataset.colour;
@@ -84,7 +84,7 @@ function store() {
     el("div.intro", {}, el("p.kick", {}, "Rovify Open \u00b7 Basketball and football"), el("h1", {}, "Legacy Tickets"),
       el("p.lead", {}, "For the legacy fans. Every ticket comes with Rovify merch. Wear it to get in."),
       el("p.mute", {}, "Fridays 8, 15, 22, 29 January, 6pm"), el("p.mute", {}, OPEN.venue), swatches()),
-    el("div.grid", {}, PIECES.map(p => el("a.card", { href: "#/buy/" + p.photo }, art(p, "front"), el("b", {}, p.name), el("span", {}, available(p) ? kes(p.price) : "Sold out"), available(p) && el("small", {}, season())))));
+    el("div.grid", {}, PIECES.map(p => el("a.card", { href: "#/buy/" + p.photo }, art(p, "front"), el("b", {}, p.name), el("small", {}, p.type), el("span", {}, available(p) ? kes(p.price) : "Sold out"), available(p) && el("small", {}, season())))));
   foot.textContent = "";
 }
 
@@ -112,7 +112,7 @@ function buy(p) {
     const d = Object.fromEntries(new FormData(form));
     pay({ ...d, piece: p, colour: COLOURS[colour], pass: season() });
   } },
-    el("h1", {}, p.name), el("p.price", {}, kes(p.price)), available(p) && el("p.mute", {}, season()), el("p.lead", {}, p.about), p.includes && el("p.mute", {}, p.includes), swatches(),
+    el("h1", {}, p.name), el("p.type", {}, p.type + (p.includes ? ": " + p.includes.toLowerCase().replace("t-shirt", "T-shirt") : "")), el("p.price", {}, kes(p.price)), available(p) && el("p.mute", {}, season()), el("p.lead", {}, p.about), swatches(),
     available(p) ? [
       pills("size", "Size", OPEN.sizes.map(value => ({ value, on: value === draft.size }))),
       field("name", "Name", { autocomplete: "name", value: draft.name }),
@@ -135,7 +135,7 @@ async function pay(o) {
   const row = (display_name, value) => ({ display_name, variable_name: display_name.toLowerCase(), value });
   new window.PaystackPop().newTransaction({
     key: OPEN.paystackKey, email: o.email, amount: o.piece.price * 100, currency: "KES",
-    metadata: { custom_fields: [row("Piece", `${o.piece.code} ${o.piece.name}`), row("Colour", o.colour), row("Size", o.size), row("Pass", o.pass), row("Name", o.name), row("Phone", o.phone)] },
+    metadata: { custom_fields: [row("Piece", `${o.piece.code} ${o.piece.name}, ${o.piece.type}`), row("Colour", o.colour), row("Size", o.size), row("Pass", o.pass), row("Name", o.name), row("Phone", o.phone)] },
     onSuccess: t => ticket(o, t.reference, OPEN.paystackKey.startsWith("pk_test_")),
   });
 }
@@ -161,7 +161,7 @@ function ticket(o, ref, test) {
   draft = {};
   app.replaceChildren(el("div.done", {}, el("h1", { tabindex: "-1" }, "You\u2019re legacy."),
     el("div.ticket", {}, el("img", { src: "symbol.svg", alt: "" }), el("b", {}, "Legacy Ticket"), el("div.shot", {}, art(o.piece, "front")),
-      el("p", {}, [o.piece.name, o.colour, o.size].join(" \u00b7 ")), el("p", {}, o.pass), el("p", {}, "Fridays, 6pm"), el("p", {}, OPEN.venue),
+      el("b", {}, o.piece.name), el("p", {}, [o.piece.type, o.colour, o.size].join(" \u00b7 ")), el("p", {}, o.pass), el("p", {}, "Fridays, 6pm"), el("p", {}, OPEN.venue),
       el("p.mute", {}, ref), test && el("span.test", {}, "TEST, NOT VALID")),
     el("p.next", {}, "We\u2019ll email your pick-up date. Wear it to get in. Now it counts."),
     el("a.btn", { href: "#/" }, "Done")));
